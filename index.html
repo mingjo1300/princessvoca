@@ -13,9 +13,7 @@
     --bg2: #f3e8ff;
     --card: #ffffff;
     --pink: #ec4899;
-    --pink-soft: #fce7f3;
     --purple: #8b5cf6;
-    --purple-soft: #ede9fe;
     --gold: #f59e0b;
     --mint: #10b981;
     --text: #3b2645;
@@ -40,7 +38,7 @@
   /* Header */
   .header {
     padding: 14px 16px 10px;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(8px);
     border-bottom: 2px solid #fbcfe8;
     display: flex; justify-content: space-between; align-items: center;
@@ -62,7 +60,7 @@
 
   /* Main View */
   .main {
-    flex: 1; padding: 14px 16px 90px;
+    flex: 1; padding: 14px 16px 92px;
     overflow-y: auto;
   }
 
@@ -112,7 +110,6 @@
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(139, 92, 246, 0.08);
     transition: transform 0.12s;
-    position: relative;
   }
   .day-card:active { transform: scale(0.96); }
   .day-card.done {
@@ -346,7 +343,7 @@
 </div>
 
 <script>
-// === LESSONS_START (December Class: Saturn) ===
+// === LESSONS_START (December Class: Saturn — Full 18 Days) ===
 const LESSONS = [
   {
     id: "12/1", day: "Tue",
@@ -515,11 +512,59 @@ const LESSONS = [
       { w: "snowy", e: "❄️", h: "cold white flakes falling down" },
       { w: "foggy", e: "🌫️", h: "thick cloud close to the ground" }
     ]
+  },
+  {
+    id: "12/21", day: "Mon",
+    sentence: "I am the best baseball player.",
+    sentenceEmoji: "⚾🏆",
+    words: [
+      { w: "windy", e: "🌬️", h: "lots of air blowing outside" },
+      { w: "spring", e: "🌷", h: "warm season when flowers bloom" },
+      { w: "winter", e: "⛄", h: "very cold season with snow" },
+      { w: "spicy", e: "🌶️", h: "hot taste like chili peppers" },
+      { w: "bitter", e: "☕", h: "strong taste, not sweet at all" }
+    ]
+  },
+  {
+    id: "12/22", day: "Tue",
+    sentence: "My friend will go with me.",
+    sentenceEmoji: "👧🤝👧",
+    words: [
+      { w: "sweet", e: "🍬", h: "yummy taste like sugar or candy" },
+      { w: "lamp", e: "💡", h: "a light on a table or desk" },
+      { w: "mirror", e: "🪞", h: "glass where you see your face" },
+      { w: "dresser", e: "🗄️", h: "chest of drawers for your clothes" },
+      { w: "desk", e: "🪑", h: "table where you study and draw" }
+    ]
+  },
+  {
+    id: "12/23", day: "Wed",
+    sentence: "I taste something sweet.",
+    sentenceEmoji: "🍓😋",
+    words: [
+      { w: "smell", e: "👃", h: "use your nose to sniff things" },
+      { w: "taste", e: "👅", h: "use your tongue to try food" },
+      { w: "feel", e: "✋", h: "touch something with your hands" },
+      { w: "hear", e: "👂", h: "use your ears to listen to sounds" },
+      { w: "see", e: "👀", h: "use your eyes to look around" }
+    ]
+  },
+  {
+    id: "12/24", day: "Thu",
+    sentence: "Have a Merry Christmas!",
+    sentenceEmoji: "🎄🎅",
+    words: [
+      { w: "Santa", e: "🎅", h: "jolly man in red who brings gifts" },
+      { w: "gift", e: "🎁", h: "a pretty wrapped present for you" },
+      { w: "tree", e: "🎄", h: "green Christmas tree with lights" },
+      { w: "snowman", e: "☃️", h: "a happy man made of snow" },
+      { w: "sleigh", e: "🛷", h: "snow sled pulled by reindeer" }
+    ]
   }
 ];
 // === LESSONS_END ===
 
-// 공주 꾸미기 아이템 (순차적으로 선물 상자에서 열림)
+// 공주 꾸미기 아이템 (20종 해금 가능: 18일 완료 + 복습 보너스 2종)
 const WARDROBE = {
   dress: [
     { id: "d_pink", name: "Rose Pink", color: "#f472b6", dark: "#db2777", free: true },
@@ -594,7 +639,6 @@ function saveState() {
   try { localStorage.setItem("princess_voca_save_v1", JSON.stringify(state)); } catch (e) {}
 }
 
-// 부드러운 마법 효과음
 let audioCtx = null;
 function playMagicSound(type) {
   try {
@@ -615,7 +659,6 @@ function playMagicSound(type) {
   } catch (e) {}
 }
 
-// 또박또박 영어 발음
 function speak(text, rate = 0.82) {
   try {
     if (!("speechSynthesis" in window)) return;
@@ -628,7 +671,6 @@ function speak(text, rate = 0.82) {
   } catch (e) {}
 }
 
-// 귀여운 공주님 SVG 렌더링
 function renderPrincessSVG() {
   const dress = WARDROBE.dress.find(x => x.id === state.equip.dress) || WARDROBE.dress[0];
   const crown = state.equip.crown;
@@ -694,23 +736,16 @@ function renderPrincessSVG() {
       <svg viewBox="0 0 220 230" width="210" height="225">
         ${auraSvg}
         ${wingsSvg}
-        <!-- 뒷머리 -->
         <ellipse cx="110" cy="96" rx="46" ry="52" fill="#5b342e"/>
-        <!-- 드레스 치마 -->
         <path d="M88,124 Q110,118 132,124 L166,214 Q110,226 54,214 Z" fill="${dress.color}" stroke="${dress.dark}" stroke-width="3"/>
         <path d="M96,144 Q110,154 124,144 L138,215 Q110,222 82,215 Z" fill="#ffffff" opacity="0.28"/>
-        <!-- 퍼프 소매 -->
         <circle cx="80" cy="133" r="13" fill="${dress.color}" stroke="${dress.dark}" stroke-width="2.5"/>
         <circle cx="140" cy="133" r="13" fill="${dress.color}" stroke="${dress.dark}" stroke-width="2.5"/>
-        <!-- 팔 -->
         <path d="M76,143 Q66,156 76,164" fill="none" stroke="#ffe4d6" stroke-width="8" stroke-linecap="round"/>
         <path d="M144,143 Q156,154 158,154" fill="none" stroke="#ffe4d6" stroke-width="8" stroke-linecap="round"/>
-        <!-- 목 & 얼굴 -->
         <rect x="103" y="106" width="14" height="14" rx="5" fill="#ffe4d6"/>
         <circle cx="110" cy="78" r="34" fill="#ffe4d6" stroke="#f3c6b2" stroke-width="2"/>
-        <!-- 앞머리 -->
         <path d="M76,74 Q82,42 110,42 Q138,42 144,74 Q128,58 110,63 Q92,58 76,74 Z" fill="#5b342e"/>
-        <!-- 눈 & 볼터치 & 미소 -->
         <circle cx="97" cy="80" r="4.5" fill="#2d1a2e"/>
         <circle cx="95.5" cy="78.5" r="1.5" fill="#fff"/>
         <circle cx="123" cy="80" r="4.5" fill="#2d1a2e"/>
@@ -749,7 +784,7 @@ function renderMain() {
         <div class="stage-caption">✨ Finish a day to open a Princess Gift! ✨</div>
       </div>
       <div class="sec-title">
-        <span>📅 December Memory Words</span>
+        <span>📅 December Saturn Words</span>
         <span>${state.completedDays.length} / ${LESSONS.length} 👑</span>
       </div>
       <div class="day-grid">
@@ -832,8 +867,8 @@ function startLesson(idx) {
   const lesson = LESSONS[idx];
   session = {
     lesson,
-    step: 1,         // 1: Listen, 2: Word Match, 3: Sentence Magic
-    learnIdx: -1,    // -1 = sentence card, 0..4 = 5 words
+    step: 1,
+    learnIdx: -1,
     quizQueue: shuffle(lesson.words),
     quizIdx: 0,
     missedThisRound: [],
@@ -852,6 +887,13 @@ function closeStudy() {
   session = null;
   renderMain();
 }
+
+// 안전한 음성 재생 헬퍼
+function speakSessionSentence() { if (session) speak(session.lesson.sentence); }
+function speakLearnWord() { if (session && session.learnIdx >= 0) speak(session.lesson.words[session.learnIdx].w); }
+function speakLearnHint() { if (session && session.learnIdx >= 0) speak(session.lesson.words[session.learnIdx].h); }
+function speakQuizHint() { if (session) speak(session.quizQueue[session.quizIdx].h); }
+function speakQuizWord() { if (session) speak(session.quizQueue[session.quizIdx].w); }
 
 function stepHeaderHtml() {
   const s = session.step;
@@ -874,7 +916,6 @@ function renderStudy() {
   else renderStep3(wrap);
 }
 
-// STEP 1: Listen & Repeat (Sentence -> 5 Words)
 function renderStep1(wrap) {
   const l = session.lesson;
   if (session.learnIdx === -1) {
@@ -885,7 +926,7 @@ function renderStep1(wrap) {
         <div class="big-emoji">${l.sentenceEmoji}</div>
         <div class="big-sentence">${l.sentence}</div>
         <div class="audio-row">
-          <button class="spk-btn" onclick="speak(\`${l.sentence}\`)">🔊 Listen</button>
+          <button class="spk-btn" onclick="speakSessionSentence()">🔊 Listen</button>
         </div>
       </div>
       <button class="primary-btn" onclick="nextLearnCard()">Learn 5 Words →</button>
@@ -902,8 +943,8 @@ function renderStep1(wrap) {
         <div class="big-word">${item.w}</div>
         <div class="en-hint">"${item.h}"</div>
         <div class="audio-row">
-          <button class="spk-btn" onclick="speak('${item.w}')">🔊 Word</button>
-          <button class="spk-btn soft" onclick="speak('${item.h}')">💬 Meaning</button>
+          <button class="spk-btn" onclick="speakLearnWord()">🔊 Word</button>
+          <button class="spk-btn soft" onclick="speakLearnHint()">💬 Meaning</button>
         </div>
       </div>
       <button class="primary-btn" onclick="nextLearnCard()">${isLast ? 'Start Word Match ✨' : 'Next Word →'}</button>
@@ -920,7 +961,6 @@ function nextLearnCard() {
   renderStudy();
 }
 
-// STEP 2: Word Match (Picture + Simple English Hint -> Choose 1 of 3)
 function renderStep2(wrap) {
   const target = session.quizQueue[session.quizIdx];
   const others = shuffle(session.lesson.words.filter(x => x.w !== target.w)).slice(0, 2);
@@ -933,15 +973,23 @@ function renderStep2(wrap) {
       <div class="big-emoji">${target.e}</div>
       <div class="en-hint">"${target.h}"</div>
       <div class="audio-row">
-        <button class="spk-btn" onclick="speak('${target.h}')">🔊 Listen Hint</button>
-        <button class="spk-btn soft" onclick="speak('${target.w}')">✨ Magic Hint</button>
+        <button class="spk-btn" onclick="speakQuizHint()">🔊 Listen Hint</button>
+        <button class="spk-btn soft" onclick="speakQuizWord()">✨ Magic Hint</button>
       </div>
     </div>
     <div class="gentle-msg" id="quizMsg"></div>
-    <div class="choices">
-      ${choices.map(c => `<button class="choice-btn" onclick="checkWordChoice(this, '${c.w}', '${target.w}')">${c.w}</button>`).join("")}
-    </div>
+    <div class="choices" id="choicesBox"></div>
   `;
+
+  const box = document.getElementById("choicesBox");
+  choices.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = c.w;
+    btn.onclick = () => checkWordChoice(btn, c.w, target.w);
+    box.appendChild(btn);
+  });
+
   speak(target.h);
 }
 
@@ -958,13 +1006,11 @@ function checkWordChoice(btn, chosen, correct) {
       session.quizIdx++;
       if (session.quizIdx >= session.quizQueue.length) {
         if (session.missedThisRound.length > 0) {
-          // 틀렸던 단어만 부드럽게 한 번 더 복습
           session.quizQueue = shuffle(session.missedThisRound);
           session.missedThisRound = [];
           session.quizIdx = 0;
           renderStudy();
         } else {
-          // 3단계 문장 만들기로 이동
           session.step = 3;
           session.shuffledTokens = shuffle(session.sentenceTokens.map((t, i) => ({ t, i })));
           session.placedIndices = [];
@@ -988,7 +1034,6 @@ function checkWordChoice(btn, chosen, correct) {
   }
 }
 
-// STEP 3: Sentence Magic (Tap words in order)
 function renderStep3(wrap) {
   const l = session.lesson;
   const nextWordText = session.sentenceTokens[session.placedIndices.length];
@@ -999,7 +1044,7 @@ function renderStep3(wrap) {
       <div style="font-size:14px; font-weight:900; color:#a855f7;">🪄 Build the Magic Sentence!</div>
       <div class="big-emoji" style="font-size:52px;">${l.sentenceEmoji}</div>
       <div class="audio-row">
-        <button class="spk-btn" onclick="speak(\`${l.sentence}\`)">🔊 Listen Sentence</button>
+        <button class="spk-btn" onclick="speakSessionSentence()">🔊 Listen Sentence</button>
       </div>
     </div>
 
@@ -1050,24 +1095,22 @@ function pickSentenceWord(poolIdx) {
     session.wrongCount++;
     playMagicSound("no");
     msg.textContent = "✨ Listen again and try another word!";
-    if (session.wrongCount >= 2) renderStudy(); // 2번 틀리면 다음 단어 노란색 반짝 힌트
+    if (session.wrongCount >= 2) renderStudy();
   }
 }
 
-// 완료 및 프린세스 선물 상자
 function completeLesson() {
   const id = session.lesson.id;
   const isFirstClear = !state.completedDays.includes(id);
   if (isFirstClear) state.completedDays.push(id);
   state.stars++;
 
-  // 첫 클리어 또는 별 2개마다 새 프린세스 아이템 해금
   const lockedItems = ALL_UNLOCKABLES.filter(x => !state.unlocked.includes(x.id));
   let newItem = null;
   if (lockedItems.length > 0 && (isFirstClear || state.stars % 2 === 0)) {
     newItem = lockedItems[0];
     state.unlocked.push(newItem.id);
-    state.equip[newItem.cat] = newItem.id; // 바로 착용해서 보여주기
+    state.equip[newItem.cat] = newItem.id;
   }
 
   saveState();
