@@ -94,8 +94,8 @@
   }
   .float-slow { animation: floatSlow 3s ease-in-out infinite; }
   @keyframes floatSlow {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
   }
   .snow-drift { animation: snowDrift 5s linear infinite; }
   @keyframes snowDrift {
@@ -104,6 +104,8 @@
     100% { transform: translateY(10px); opacity: 0.2; }
   }
   .tappable { cursor: pointer; }
+  .draggable-pet { cursor: grab; touch-action: none; }
+  .draggable-pet:active { cursor: grabbing; }
 
   /* Calendar Grid */
   .sec-row {
@@ -543,26 +545,52 @@ const ROOM_GIFTS = [
   { id: "banner",    name: "Merry Christmas Banner" }
 ];
 
+const DEFAULT_PET_POS = {
+  kitty:   { x: 154, y: 198 },
+  puppy:   { x: 285, y: 122 },
+  bunny:   { x: 96,  y: 206 },
+  pudding: { x: 262, y: 206 },
+  kuromi:  { x: 316, y: 206 }
+};
+
+const PET_META = {
+  kitty:   { label: "Ribbon Kitty",   scale: 0.84, float: false, msg: "Ribbon Kitty says: Let us learn English words!", say: "Great job" },
+  puppy:   { label: "Cloud Puppy",    scale: 0.85, float: true,  msg: "Cloud Puppy says: You are amazing!", say: "You are amazing" },
+  bunny:   { label: "Pink Bunny",     scale: 0.82, float: false, msg: "Pink Bunny says: You are so smart!", say: "You are so smart" },
+  pudding: { label: "Beret Puppy",    scale: 0.82, float: false, msg: "Beret Puppy says: Happy December!", say: "Happy December" },
+  kuromi:  { label: "Lavender Bunny", scale: 0.80, float: false, msg: "Lavender Bunny says: Keep shining!", say: "Keep shining" }
+};
+
 const DEFAULT_STATE = {
   completedDays: [],
   unlockedCount: 0,
-  reviewCount: 0
+  reviewCount: 0,
+  petPos: JSON.parse(JSON.stringify(DEFAULT_PET_POS))
 };
 
 let state = loadState();
-let bubbleMsg = "Ribbon Kitty is waiting! Finish a day to invite more friends!";
+let bubbleMsg = "Drag or tap friends in your room! Finish a day for more gifts!";
 
 function loadState() {
   try {
     const raw = localStorage.getItem("cozy_tree_voca_v1");
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+      ...parsed,
+      petPos: { ...JSON.parse(JSON.stringify(DEFAULT_PET_POS)), ...(parsed.petPos || {}) }
+    };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
 }
 function saveState() {
   try { localStorage.setItem("cozy_tree_voca_v1", JSON.stringify(state)); } catch (e) {}
+}
+
+function getPetPos(id) {
+  return (state.petPos && state.petPos[id]) ? state.petPos[id] : DEFAULT_PET_POS[id];
 }
 
 function hasGift(id) {
@@ -708,7 +736,7 @@ function kawaiiCharacterSVG(id) {
 
 function renderGiftPreviewSVG(id) {
   if (["puppy", "kitty", "bunny", "pudding", "kuromi"].includes(id)) {
-    return `<svg viewBox="-55 -42 110 86" width="140" height="110">${kawaiiCharacterSVG(id)}</svg>`;
+    return `<svg viewBox="-55 -42 110 86" width="140" height="110" style="overflow: visible;">${kawaiiCharacterSVG(id)}</svg>`;
   }
   const icons = {
     ornaments: `<circle cx="42" cy="48" r="16" fill="#f9a8d4" stroke="#fff" stroke-width="3"/><circle cx="78" cy="54" r="16" fill="#fde08d" stroke="#fff" stroke-width="3"/><circle cx="60" cy="78" r="17" fill="#bae6fd" stroke="#fff" stroke-width="3"/>`,
@@ -729,9 +757,21 @@ function renderGiftPreviewSVG(id) {
   return `<svg viewBox="0 0 120 110" width="120" height="110">${icons[id] || icons.gifts}</svg>`;
 }
 
+function renderDraggableCharacter(id) {
+  const meta = PET_META[id];
+  const pos = getPetPos(id);
+  return `
+    <g class="draggable-pet" data-pet="${id}" transform="translate(${pos.x}, ${pos.y}) scale(${meta.scale})">
+      <g class="${meta.float ? 'float-slow' : ''}">
+        ${kawaiiCharacterSVG(id)}
+      </g>
+    </g>
+  `;
+}
+
 function renderRoomSVG() {
   return `
-  <svg class="room-svg" viewBox="0 0 360 255" xmlns="http://www.w3.org/2000/svg">
+  <svg id="cozyRoomSvg" class="room-svg" viewBox="0 0 360 255" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#fff4f7"/>
@@ -905,39 +945,6 @@ function renderRoomSVG() {
       </g>
     ` : ""}
 
-    <!-- 기본 스타터 친구: 리본 고양이 -->
-    <g class="tappable" transform="translate(154, 198) scale(0.84)" onclick="petSay('Ribbon Kitty says: Let us learn English words!', 'Great job')">
-      ${kawaiiCharacterSVG("kitty")}
-    </g>
-
-    <!-- 1일 차 해금 친구: 구름 강아지 -->
-    ${hasGift("puppy") ? `
-      <g class="tappable float-slow" transform="translate(285, 122) scale(0.85)" onclick="petSay('Cloud Puppy says: You are amazing!', 'You are amazing')">
-        ${kawaiiCharacterSVG("puppy")}
-      </g>
-    ` : ""}
-
-    <!-- 2일 차 해금 친구: 핑크 두건 토끼 -->
-    ${hasGift("bunny") ? `
-      <g class="tappable" transform="translate(96, 206) scale(0.82)" onclick="petSay('Pink Bunny says: You are so smart!', 'You are so smart')">
-        ${kawaiiCharacterSVG("bunny")}
-      </g>
-    ` : ""}
-
-    <!-- 6일 차 해금 친구: 베레모 강아지 -->
-    ${hasGift("pudding") ? `
-      <g class="tappable" transform="translate(262, 206) scale(0.82)" onclick="petSay('Beret Puppy says: Happy December!', 'Happy December')">
-        ${kawaiiCharacterSVG("pudding")}
-      </g>
-    ` : ""}
-
-    <!-- 10일 차 해금 친구: 라벤더 두건 토끼 -->
-    ${hasGift("kuromi") ? `
-      <g class="tappable" transform="translate(316, 206) scale(0.80)" onclick="petSay('Lavender Bunny says: Keep shining!', 'Keep shining')">
-        ${kawaiiCharacterSVG("kuromi")}
-      </g>
-    ` : ""}
-
     <!-- 16일 차 해금: 꼬마 눈사람 -->
     ${hasGift("snowman") ? `
       <g class="tappable" onclick="petSay('Snowman says: Merry Christmas!', 'Merry Christmas')">
@@ -950,6 +957,13 @@ function renderRoomSVG() {
       </g>
     ` : ""}
 
+    <!-- 드래그 가능한 친구들 (기본 리본 고양이 + 해금된 친구들) -->
+    ${renderDraggableCharacter("kitty")}
+    ${hasGift("puppy") ? renderDraggableCharacter("puppy") : ""}
+    ${hasGift("bunny") ? renderDraggableCharacter("bunny") : ""}
+    ${hasGift("pudding") ? renderDraggableCharacter("pudding") : ""}
+    ${hasGift("kuromi") ? renderDraggableCharacter("kuromi") : ""}
+
     <!-- 반짝이 눈가루 -->
     ${hasGift("snowfall") ? `
       <g class="snow-drift" pointer-events="none">
@@ -961,6 +975,76 @@ function renderRoomSVG() {
     ` : ""}
   </svg>
   `;
+}
+
+function bindDraggablePets() {
+  const svg = document.getElementById("cozyRoomSvg");
+  if (!svg) return;
+
+  svg.querySelectorAll(".draggable-pet").forEach(el => {
+    const petId = el.dataset.pet;
+    const meta = PET_META[petId];
+    let dragging = false;
+    let moved = false;
+    let startClientX = 0, startClientY = 0;
+    let startX = 0, startY = 0;
+    let curX = 0, curY = 0;
+
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      moved = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      const pos = getPetPos(petId);
+      startX = pos.x;
+      startY = pos.y;
+      curX = startX;
+      curY = startY;
+      // 드래그하는 캐릭터를 맨 앞으로 가져오기
+      svg.appendChild(el);
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const rawDx = e.clientX - startClientX;
+      const rawDy = e.clientY - startClientY;
+      if (Math.hypot(rawDx, rawDy) > 5) moved = true;
+      if (!moved) return;
+
+      const rect = svg.getBoundingClientRect();
+      const scaleX = 360 / rect.width;
+      const scaleY = 255 / rect.height;
+
+      // 방 안쪽 안전한 범위(귀가 잘리지 않는 경계)로 제한
+      curX = Math.max(44, Math.min(316, startX + rawDx * scaleX));
+      curY = Math.max(40, Math.min(224, startY + rawDy * scaleY));
+      el.setAttribute("transform", `translate(${curX.toFixed(1)}, ${curY.toFixed(1)}) scale(${meta.scale})`);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+
+      if (moved) {
+        state.petPos[petId] = { x: Math.round(curX), y: Math.round(curY) };
+        saveState();
+        playChime("ok");
+        bubbleMsg = `${meta.label} moved to a cozy spot! ✨`;
+        const bEl = document.getElementById("roomBubble");
+        if (bEl) bEl.textContent = bubbleMsg;
+      } else {
+        petSay(meta.msg, meta.say);
+      }
+    };
+
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+  });
 }
 
 function renderHome() {
@@ -994,6 +1078,7 @@ function renderHome() {
 
   html += `</div>`;
   main.innerHTML = html;
+  bindDraggablePets();
 }
 
 // ================= 3단계 학습 엔진 (양방향 매칭 포함) =================
