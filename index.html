@@ -6,34 +6,34 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fff6f0">
-<title>Royal Christmas Words</title>
+<title>Princess Christmas Voca</title>
 <style>
   :root {
     --bg: #fff6f0;
-    --accent: #d85c88;
-    --accent-soft: #fff1f5;
-    --mint: #57a773;
-    --brown: #4f3b34;
-    --muted: #8b756b;
-    --border: #f0dcd0;
+    --accent: #e64980;
+    --accent-soft: #fff0f6;
+    --mint: #40c057;
+    --brown: #5c3d46;
+    --muted: #937680;
+    --border: #ffd6e7;
   }
   body[data-theme="frozen"] {
-    --bg: #e7f3ff;
-    --accent: #2c7bb6;
-    --accent-soft: #e3f2fd;
-    --mint: #2e9e9b;
-    --brown: #1b365d;
-    --muted: #527396;
-    --border: #c5dff7;
+    --bg: #eaf5ff;
+    --accent: #228be6;
+    --accent-soft: #e7f5ff;
+    --mint: #20c997;
+    --brown: #1c355e;
+    --muted: #587899;
+    --border: #bae6fd;
   }
   body[data-theme="beauty"] {
-    --bg: #fdf3e7;
-    --accent: #b87a14;
-    --accent-soft: #fff0d1;
-    --mint: #3a875e;
-    --brown: #4a222b;
-    --muted: #875860;
-    --border: #efd8aa;
+    --bg: #fff8eb;
+    --accent: #c58b18;
+    --accent-soft: #fff3d1;
+    --mint: #3e8e63;
+    --brown: #4b252c;
+    --muted: #8a5c62;
+    --border: #f2dfb6;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   body {
@@ -48,43 +48,115 @@
   /* Header */
   .header {
     padding: 10px 12px; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    position: sticky; top: 0; z-index: 20;
+    border-bottom: 2px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    position: sticky; top: 0; z-index: 30;
   }
   .title { font-size: 14px; font-weight: 900; white-space: nowrap; }
-  .header-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .header-controls { display: flex; align-items: center; gap: 5px; }
   .pill { background: #fff; border: 2px solid var(--border); color: var(--accent); font-weight: 800; font-size: 11px; padding: 4px 9px; border-radius: 99px; }
-  .icon-btn { background: #fff; border: 2px solid var(--border); color: var(--brown); font-weight: 800; font-size: 11px; padding: 4px 8px; border-radius: 99px; cursor: pointer; }
+  .icon-btn { background: #fff; border: 2px solid var(--border); color: var(--brown); font-weight: 800; font-size: 11px; padding: 4px 9px; border-radius: 99px; cursor: pointer; }
   .icon-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 
   /* Theme Tabs */
   .toolbar { display: flex; gap: 6px; padding: 10px 14px 0; }
   .seg-btn {
     flex: 1; background: #fff; border: 2px solid var(--border); color: var(--muted);
-    border-radius: 14px; padding: 8px 6px; font-size: 12px; font-weight: 900; cursor: pointer;
+    border-radius: 14px; padding: 8px 4px; font-size: 12px; font-weight: 900; cursor: pointer;
   }
   .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-  .main { padding: 12px 14px 32px; flex: 1; }
+  .main { padding: 10px 14px 36px; flex: 1; }
 
+  /* Diorama Stage (tomelody style) */
   .stage-card {
     background: #fff; border: 3px solid var(--border); border-radius: 24px;
-    padding: 10px 10px 12px; box-shadow: 0 8px 20px rgba(30,58,95,0.08); margin-bottom: 10px;
+    padding: 10px; box-shadow: 0 8px 22px rgba(92,61,70,0.08); margin-bottom: 12px;
   }
-  .room-svg { width: 100%; height: auto; display: block; border-radius: 16px; overflow: hidden; }
-  .room-bubble {
-    margin-top: 8px; background: var(--accent-soft); border: 2px solid var(--border);
-    border-radius: 14px; padding: 8px 12px; text-align: center;
-    font-size: 13px; font-weight: 800; color: var(--accent); min-height: 36px;
-    display: flex; align-items: center; justify-content: center;
+  #diorama-stage {
+    position: relative; width: 100%; height: 320px; border-radius: 16px;
+    overflow: hidden; border: 2.5px solid var(--border); touch-action: none;
+  }
+  .diorama-bg { position: absolute; inset: 0; pointer-events: none; }
+  .diorama-draggable {
+    position: absolute; transform: translate(-50%, -50%);
+    cursor: grab; touch-action: none; user-select: none;
+    transition: filter 0.15s ease;
+  }
+  .diorama-draggable:active, .diorama-draggable.dragging {
+    cursor: grabbing; z-index: 48 !important;
+    filter: drop-shadow(0 8px 14px rgba(230, 73, 128, 0.4));
   }
 
-  /* Celesta Music Box Bar */
+  @keyframes charBounce {
+    0% { transform: scale(1, 1) translateY(0); }
+    25% { transform: scale(1.12, 0.88) translateY(3px); }
+    55% { transform: scale(0.93, 1.1) translateY(-16px); }
+    80% { transform: scale(1.04, 0.96) translateY(-3px); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+  .char-bouncing { animation: charBounce 0.56s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes bubblePop {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+    14% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+    84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -8px) scale(0.92); }
+  }
+  .speech-bubble {
+    position: absolute; background: rgba(255,255,255,0.96);
+    border: 2px solid var(--accent); color: var(--brown);
+    font-size: 11px; font-weight: 900; padding: 4px 8px; border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12); max-width: 155px; text-align: center;
+    line-height: 1.25; pointer-events: none; z-index: 60;
+    animation: bubblePop 2.6s ease forwards;
+  }
+
+  @keyframes snowDrift {
+    0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    100% { transform: translateY(330px) translateX(16px); opacity: 0; }
+  }
+  .snowflake {
+    position: absolute; top: -10px; border-radius: 999px; background: #fff;
+    pointer-events: none; animation: snowDrift linear infinite;
+  }
+  @keyframes flameFlicker {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.08, 1.16) rotate(3deg); }
+  }
+  .flame-flicker { transform-origin: center bottom; animation: flameFlicker 0.65s ease-in-out infinite; }
+  @keyframes bulbBlink { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  .bulb-blink { animation: bulbBlink 1.3s ease-in-out infinite; }
+
+  .diorama-actions { display: flex; gap: 8px; margin-top: 9px; }
+  .greet-btn {
+    flex: 1; border: none; border-radius: 14px; padding: 10px 12px;
+    background: linear-gradient(90deg, var(--accent), #f783ac);
+    color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .sub-action-btn {
+    border: 2px solid var(--border); background: var(--accent-soft); color: var(--accent);
+    border-radius: 14px; padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+
+  .tray-box { margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed var(--border); }
+  .tray-title { font-size: 11px; font-weight: 900; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .tray-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tray-chip {
+    padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    border: 1.5px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
+  }
+  .tray-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tray-chip.locked { opacity: 0.45; background: #f8f9fa; cursor: not-allowed; }
+
+  /* Music Box Panel (tomelody engine) */
   .music-panel {
-    background: linear-gradient(90deg, #fff9ec, #fff2f7, #fff9ec);
+    background: linear-gradient(90deg, #fff9ec, #fff0f6, #fff9ec);
     border: 2px solid var(--border); border-radius: 20px; padding: 10px 12px; margin-bottom: 12px;
   }
-  .music-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .music-top { display: flex; align-items: center; gap: 10px; }
   .music-play {
     width: 38px; height: 38px; border-radius: 99px; border: none; background: var(--accent);
     color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; flex-shrink: 0;
@@ -99,30 +171,19 @@
     border: 1.5px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
   }
   .carol-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .speed-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .speed-row { display: flex; align-items: center; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .speed-label { font-size: 10px; font-weight: 900; color: var(--muted); margin-right: 4px; }
   .speed-btn {
     flex: 1; padding: 4px 0; border-radius: 10px; font-size: 10px; font-weight: 900;
     border: 1.5px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
   }
   .speed-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+  /* Games & Calendar */
   .action-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .mode-card-btn { background: #fff; border: 2.5px solid var(--border); border-radius: 18px; padding: 11px 12px; text-align: left; cursor: pointer; color: var(--brown); }
   .mode-card-btn strong { display: block; font-size: 14px; color: var(--accent); }
   .mode-card-btn span { font-size: 11px; color: var(--muted); font-weight: 700; }
-
-  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-  .twinkle2 { animation: twinkle 2.4s ease-in-out 1.2s infinite; }
-  @keyframes twinkle { 0%,100% { opacity: 0.38; } 50% { opacity: 1; } }
-  .fire-flicker { animation: flicker 1.8s ease-in-out infinite; transform-origin: 65px 195px; }
-  @keyframes flicker { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.08); } }
-  .float-slow { animation: floatSlow 3s ease-in-out infinite; }
-  @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  .snow-drift { animation: snowDrift 5s linear infinite; }
-  @keyframes snowDrift { 0% { transform: translateY(-8px); opacity: 0.25; } 50% { opacity: 0.95; } 100% { transform: translateY(14px); opacity: 0.25; } }
-  .tappable { cursor: pointer; }
-  .draggable-pet { cursor: grab; touch-action: none; }
-  .draggable-pet:active { cursor: grabbing; }
 
   .sec-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 10px; font-size: 14px; font-weight: 900; }
   .day-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -132,606 +193,4 @@
   .day-date { font-size: 14px; font-weight: 900; color: var(--accent); }
   .day-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--border); }
   .day-card.done .day-dot { background: var(--mint); }
-  .day-sent { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-  /* Study Overlay */
-  .overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: none; justify-content: center; }
-  .overlay.show { display: flex; }
-  .study-wrap { width: 100%; max-width: 500px; height: 100%; padding: 14px; display: flex; flex-direction: column; overflow-y: auto; }
-  .study-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .back-btn { background: #fff; border: 2px solid var(--border); color: var(--brown); border-radius: 12px; padding: 7px 12px; font-weight: 900; font-size: 13px; cursor: pointer; }
-  .steps { display: flex; gap: 4px; flex-wrap: wrap; }
-  .step-dot { padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; background: #fff; color: var(--muted); border: 2px solid var(--border); }
-  .step-dot.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .step-dot.done { background: var(--mint); color: #fff; border-color: var(--mint); }
-  .card { background: #fff; border: 3px solid var(--border); border-radius: 26px; padding: 20px 16px; text-align: center; margin-bottom: 12px; }
-  .sub-label { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
-  .mode-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 900; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px; }
-  .big-emoji { font-size: 58px; line-height: 1.1; margin: 4px 0 8px; }
-  .big-word { font-size: 34px; font-weight: 900; color: var(--brown); margin: 4px 0 8px; }
-  .en-hint { font-size: 17px; font-weight: 800; color: var(--brown); background: var(--bg); border-radius: 14px; padding: 10px 14px; margin: 6px 0 12px; }
-  .tap-sentence { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 12px 0 14px; }
-  .tap-word { font-size: 21px; font-weight: 900; color: var(--brown); background: var(--accent-soft); border: 2px solid var(--border); padding: 6px 11px; border-radius: 12px; cursor: pointer; }
-  .audio-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .spk-btn { background: var(--accent); color: #fff; border: none; border-radius: 99px; padding: 9px 16px; font-size: 13px; font-weight: 900; cursor: pointer; }
-  .spk-btn.soft { background: #efe8e2; color: var(--brown); }
-  .primary-btn { width: 100%; padding: 15px; border: none; border-radius: 18px; background: var(--mint); color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; margin-top: auto; }
-  .choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .choice-btn { background: #fff; border: 3px solid var(--border); border-radius: 18px; padding: 14px 16px; font-size: 22px; font-weight: 900; color: var(--brown); cursor: pointer; }
-  .choice-btn.meaning-mode { font-size: 16px; text-align: left; }
-  .choice-btn.good { background: #e6f6ec; border-color: var(--mint); color: #25693d; }
-  .choice-btn.try { background: #fff4f4; border-color: #f4b4c8; animation: wiggle 0.35s; }
-  @keyframes wiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .lives-row { font-size: 20px; margin-bottom: 6px; letter-spacing: 3px; }
-  .spell-slots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
-  .spell-slot { width: 40px; height: 48px; border-radius: 12px; border: 2.5px dashed var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: var(--accent); cursor: pointer; }
-  .spell-slot.filled { border-style: solid; border-color: var(--accent); background: #fff; }
-  .tray { min-height: 70px; background: #fff; border: 3px dashed var(--border); border-radius: 20px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 12px; }
-  .pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
-  .chip { background: #fff; border: 2.5px solid var(--border); color: var(--brown); padding: 10px 15px; border-radius: 14px; font-size: 19px; font-weight: 900; cursor: pointer; }
-  .chip.placed { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .chip.used { opacity: 0.25; pointer-events: none; }
-  .msg { text-align: center; font-size: 14px; font-weight: 800; color: var(--accent); min-height: 22px; margin-bottom: 8px; }
-
-  .modal-bg { position: fixed; inset: 0; background: rgba(30,41,59,0.55); z-index: 90; display: none; align-items: center; justify-content: center; padding: 20px; }
-  .modal-bg.show { display: flex; }
-  .modal { width: 100%; max-width: 360px; background: #fff; border: 4px solid var(--border); border-radius: 28px; padding: 24px 20px; text-align: center; }
-  .gift-svg-btn { cursor: pointer; display: inline-block; animation: floatSlow 1.5s infinite; font-size: 56px; }
-  .modal h2 { margin: 8px 0 6px; font-size: 22px; color: var(--accent); }
-  .modal p { margin: 0 0 16px; font-size: 14px; font-weight: 700; color: var(--muted); }
-</style>
-</head>
-<body>
-
-<div class="app">
-  <div class="header">
-    <div class="title" id="appTitle">Cozy Christmas</div>
-    <div class="header-controls">
-      <button class="icon-btn on" id="headerMusicBtn" onclick="CelestaEngine.toggle()">♪ ON</button>
-      <div class="pill">Gifts <span id="progText">0 / 18</span></div>
-      <button class="icon-btn" onclick="resetProgress()" title="Mom Reset">↺</button>
-    </div>
-  </div>
-
-  <div class="toolbar">
-    <button class="seg-btn active" data-theme="cozy" onclick="setTheme('cozy')">🏠 Cozy Room</button>
-    <button class="seg-btn" data-theme="frozen" onclick="setTheme('frozen')">❄️ Ice Castle</button>
-    <button class="seg-btn" data-theme="beauty" onclick="setTheme('beauty')">🌹 Rose Hall</button>
-  </div>
-
-  <div class="main" id="mainView"></div>
-</div>
-
-<div class="overlay" id="studyOverlay"><div class="study-wrap" id="studyWrap"></div></div>
-<div class="modal-bg" id="rewardModal"><div class="modal" id="rewardContent"></div></div>
-
-<script>
-// === LESSONS_START (December Class: Saturn — Full 18 Days) ===
-const LESSONS = [
-  { id: "12/1", day: "Tue", sentence: "Add some chili powder.", sentenceEmoji: "🌶️🍲", words: [
-    { w: "roam", e: "🚶‍♀️", h: "walk around freely" }, { w: "misty", e: "🌫️", h: "foggy like soft clouds" },
-    { w: "create", e: "✨", h: "make something new" }, { w: "chalk", e: "🖍️", h: "white stick for a board" },
-    { w: "markers", e: "🖊️", h: "colorful drawing pens" }
-  ]},
-  { id: "12/2", day: "Wed", sentence: "I do puzzles on Mondays.", sentenceEmoji: "🧩📅", words: [
-    { w: "dainty", e: "🎀", h: "small and very pretty" }, { w: "edge", e: "📐", h: "the outside end of something" },
-    { w: "attach", e: "📎", h: "put two things together" }, { w: "paint", e: "🎨", h: "wet colors for art" },
-    { w: "magnets", e: "🧲", h: "things that pull metal" }
-  ]},
-  { id: "12/3", day: "Thu", sentence: "I do yoga on weekends.", sentenceEmoji: "🧘‍♀️☀️", words: [
-    { w: "silent", e: "🤫", h: "very quiet with no sound" }, { w: "creak", e: "🚪", h: "old door squeaky sound" },
-    { w: "plead", e: "🙏", h: "ask very nicely, please" }, { w: "tape", e: "🩹", h: "sticky strip to hold paper" },
-    { w: "glue", e: "🧴", h: "sticky liquid for crafts" }
-  ]},
-  { id: "12/4", day: "Fri", sentence: "My bedroom is messy.", sentenceEmoji: "🛏️🧸", words: [
-    { w: "limp", e: "🥀", h: "soft and droopy, not stiff" }, { w: "trust", e: "🤝", h: "believe someone is good" },
-    { w: "polite", e: "🙇‍♀️", h: "saying please and thank you" }, { w: "stapler", e: "📎", h: "tool that clips papers" },
-    { w: "scissors", e: "✂️", h: "tool used to cut paper" }
-  ]},
-  { id: "12/7", day: "Mon", sentence: "My lamp is on the desk.", sentenceEmoji: "💡🪑", words: [
-    { w: "drowsy", e: "🥱", h: "feeling very sleepy" }, { w: "weak", e: "🪶", h: "not strong, very tired" },
-    { w: "clutter", e: "🧸", h: "messy pile of things" }, { w: "paper", e: "📄", h: "thin white sheet to draw on" },
-    { w: "dance", e: "💃", h: "move your body to music" }
-  ]},
-  { id: "12/8", day: "Tue", sentence: "She is a doctor.", sentenceEmoji: "👩‍⚕️🩺", words: [
-    { w: "stern", e: "😠", h: "very serious, not smiling" }, { w: "tidy", e: "✨", h: "very neat and clean" },
-    { w: "polish", e: "🪞", h: "rub to make it shiny" }, { w: "swimming", e: "🏊‍♀️", h: "moving in the water" },
-    { w: "music", e: "🎵", h: "pretty sounds and songs" }
-  ]},
-  { id: "12/9", day: "Wed", sentence: "He is good at singing songs.", sentenceEmoji: "🎤🎶", words: [
-    { w: "destroy", e: "💥", h: "break something completely" }, { w: "rescue", e: "🦸‍♀️", h: "save someone from danger" },
-    { w: "injury", e: "🩹", h: "a hurt spot on your body" }, { w: "computer", e: "💻", h: "screen machine for typing" },
-    { w: "game", e: "🎲", h: "something fun to play" }
-  ]},
-  { id: "12/10", day: "Thu", sentence: "I want to go to the mall.", sentenceEmoji: "🛍️🏬", words: [
-    { w: "comfort", e: "🤗", h: "make a sad friend feel better" }, { w: "seek", e: "🔍", h: "look for something hidden" },
-    { w: "argue", e: "🗣️", h: "fight with angry words" }, { w: "piano", e: "🎹", h: "big musical keys to play" },
-    { w: "lunch", e: "🍱", h: "meal you eat at noon" }
-  ]},
-  { id: "12/11", day: "Fri", sentence: "I need to buy some books.", sentenceEmoji: "📚🛒", words: [
-    { w: "remove", e: "🧹", h: "take something away" }, { w: "clutch", e: "✊", h: "hold very tightly" },
-    { w: "loosen", e: "🎀", h: "make something less tight" }, { w: "water", e: "💧", h: "clear drink from a cup" },
-    { w: "bottle", e: "🍼", h: "container to hold drinks" }
-  ]},
-  { id: "12/14", day: "Mon", sentence: "I see something round.", sentenceEmoji: "👀⚽", words: [
-    { w: "gently", e: "🦋", h: "in a soft and kind way" }, { w: "wrap", e: "🎁", h: "cover a gift with paper" },
-    { w: "chair", e: "🪑", h: "a seat you sit on" }, { w: "towel", e: "🛁", h: "soft cloth to dry off" },
-    { w: "sneakers", e: "👟", h: "shoes for running and playing" }
-  ]},
-  { id: "12/15", day: "Tue", sentence: "I taste something sweet.", sentenceEmoji: "🍭😋", words: [
-    { w: "store", e: "🏪", h: "a shop where you buy things" }, { w: "nurse", e: "👩‍⚕️", h: "helper who cares for sick people" },
-    { w: "teacher", e: "👩‍🏫", h: "person who teaches at school" }, { w: "cough", e: "😷", h: "loud sound from your throat" },
-    { w: "fever", e: "🤒", h: "when your head feels too hot" }
-  ]},
-  { id: "12/16", day: "Wed", sentence: "We should save water.", sentenceEmoji: "💧🌍", words: [
-    { w: "angry", e: "😡", h: "feeling very mad" }, { w: "doctor", e: "🩺", h: "person who helps sick people" },
-    { w: "flower", e: "🌸", h: "pretty plant with petals" }, { w: "baker", e: "👩‍🍳", h: "person who bakes bread and cake" },
-    { w: "driver", e: "🚗", h: "person who drives a car or bus" }
-  ]},
-  { id: "12/17", day: "Thu", sentence: "We should not use plastic.", sentenceEmoji: "♻️🌱", words: [
-    { w: "buses", e: "🚌", h: "big cars that carry many people" }, { w: "letters", e: "✉️", h: "written notes sent in envelopes" },
-    { w: "bread", e: "🍞", h: "soft baked food for sandwiches" }, { w: "sunny", e: "☀️", h: "bright day with lots of sun" },
-    { w: "cool", e: "🍃", h: "a little cold, nice breeze" }
-  ]},
-  { id: "12/18", day: "Fri", sentence: "I am going to play tennis.", sentenceEmoji: "🎾🏃‍♀️", words: [
-    { w: "rainy", e: "🌧️", h: "water drops falling from clouds" }, { w: "cloudy", e: "☁️", h: "sky full of gray or white clouds" },
-    { w: "warm", e: "🌤️", h: "cozy and a little bit hot" }, { w: "snowy", e: "❄️", h: "cold white flakes falling down" },
-    { w: "foggy", e: "🌫️", h: "thick cloud close to the ground" }
-  ]},
-  { id: "12/21", day: "Mon", sentence: "I am the best baseball player.", sentenceEmoji: "⚾🏆", words: [
-    { w: "windy", e: "🌬️", h: "lots of air blowing outside" }, { w: "spring", e: "🌷", h: "warm season when flowers bloom" },
-    { w: "winter", e: "⛄", h: "very cold season with snow" }, { w: "spicy", e: "🌶️", h: "hot taste like chili peppers" },
-    { w: "bitter", e: "☕", h: "strong taste, not sweet at all" }
-  ]},
-  { id: "12/22", day: "Tue", sentence: "My friend will go with me.", sentenceEmoji: "👧🤝👧", words: [
-    { w: "sweet", e: "🍬", h: "yummy taste like sugar or candy" }, { w: "lamp", e: "💡", h: "a light on a table or desk" },
-    { w: "mirror", e: "🪞", h: "glass where you see your face" }, { w: "dresser", e: "🗄️", h: "chest of drawers for your clothes" },
-    { w: "desk", e: "🪑", h: "table where you study and draw" }
-  ]},
-  { id: "12/23", day: "Wed", sentence: "I taste something sweet.", sentenceEmoji: "🍓😋", words: [
-    { w: "smell", e: "👃", h: "use your nose to sniff things" }, { w: "taste", e: "👅", h: "use your tongue to try food" },
-    { w: "feel", e: "✋", h: "touch something with your hands" }, { w: "hear", e: "👂", h: "use your ears to listen to sounds" },
-    { w: "see", e: "👀", h: "use your eyes to look around" }
-  ]},
-  { id: "12/24", day: "Thu", sentence: "Have a Merry Christmas!", sentenceEmoji: "🎄🎅", words: [
-    { w: "Santa", e: "🎅", h: "jolly man in red who brings gifts" }, { w: "gift", e: "🎁", h: "a pretty wrapped present for you" },
-    { w: "tree", e: "🎄", h: "green Christmas tree with lights" }, { w: "snowman", e: "☃️", h: "a happy man made of snow" },
-    { w: "sleigh", e: "🛷", h: "snow sled pulled by reindeer" }
-  ]}
-];
-// === LESSONS_END ===
-
-const ROOM_GIFTS = [
-  { id: "puppy", name: "Cloud Puppy Friend" }, { id: "bunny", name: "Pink Hood Bunny" },
-  { id: "ornaments", name: "Pastel Tree Baubles" }, { id: "fireplace", name: "Warm Cozy Fireplace" },
-  { id: "lights", name: "Twinkling Fairy Lights" }, { id: "pudding", name: "Beret Puppy Friend" },
-  { id: "window", name: "Snowy Night Window" }, { id: "ribbons", name: "Pink Tree Ribbons" },
-  { id: "stockings", name: "Christmas Stockings" }, { id: "kuromi", name: "Lavender Hood Bunny" },
-  { id: "gifts", name: "Pretty Gift Boxes" }, { id: "cocoa", name: "Hot Cocoa & Cake" },
-  { id: "candy", name: "Sweet Candy Canes" }, { id: "wreath", name: "Christmas Wreath" },
-  { id: "star", name: "Golden Tree Star" }, { id: "snowman", name: "Little Snowman" },
-  { id: "snowfall", name: "Magic Sparkle Snow" }, { id: "banner", name: "Merry Christmas Banner" }
-];
-
-const THEMES = {
-  cozy: { title: "Cozy Christmas", bubble: "Drag friends in your cozy room! Finish a day for gifts." },
-  frozen: { title: "Ice Castle Noel", bubble: "Aurora snow falls over the ice castle! Spell to shine." },
-  beauty: { title: "Enchanted Rose Hall", bubble: "Golden chandeliers & roses glow in the royal hall!" }
-};
-
-const DEFAULT_PET_POS = {
-  kitty:   { x: 154, y: 198 },
-  puppy:   { x: 285, y: 122 },
-  bunny:   { x: 96,  y: 206 },
-  pudding: { x: 262, y: 206 },
-  kuromi:  { x: 316, y: 206 }
-};
-const PET_META = {
-  kitty:   { label: "Ribbon Kitty",   scale: 0.84, float: false, msg: "Ribbon Kitty: Let us learn!", say: "Great job" },
-  puppy:   { label: "Cloud Puppy",    scale: 0.85, float: true,  msg: "Cloud Puppy: You are amazing!", say: "You are amazing" },
-  bunny:   { label: "Pink Bunny",     scale: 0.82, float: false, msg: "Pink Bunny: You are so smart!", say: "You are so smart" },
-  pudding: { label: "Beret Puppy",    scale: 0.82, float: false, msg: "Beret Puppy: Happy December!", say: "Happy December" },
-  kuromi:  { label: "Lavender Bunny", scale: 0.80, float: false, msg: "Lavender Bunny: Keep shining!", say: "Keep shining" }
-};
-const DEFAULT_STATE = { completedDays: [], unlockedCount: 0, reviewCount: 0, theme: "cozy", petPos: JSON.parse(JSON.stringify(DEFAULT_PET_POS)) };
-let state = loadState();
-let bubbleMsg = THEMES[state.theme]?.bubble || THEMES.cozy.bubble;
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem("cozy_tree_voca_v2");
-    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    const p = JSON.parse(raw);
-    return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p, petPos: { ...JSON.parse(JSON.stringify(DEFAULT_PET_POS)), ...(p.petPos || {}) } };
-  } catch (_) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
-}
-function saveState() { try { localStorage.setItem("cozy_tree_voca_v2", JSON.stringify(state)); } catch (_) {} }
-function resetProgress() {
-  if (!confirm("엄마 확인: 학습 기록, 선물, 캐릭터 위치를 모두 초기화할까요?")) return;
-  localStorage.removeItem("cozy_tree_voca_v2");
-  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  bubbleMsg = "Fresh start! Tap a date below to begin!";
-  renderHome();
-}
-function setTheme(t) {
-  state.theme = t; saveState();
-  bubbleMsg = THEMES[t].bubble;
-  renderHome();
-}
-function getPetPos(id) { return (state.petPos && state.petPos[id]) ? state.petPos[id] : DEFAULT_PET_POS[id]; }
-function hasGift(id) { const i = ROOM_GIFTS.findIndex(g => g.id === id); return i >= 0 && i < state.unlockedCount; }
-function petSay(msg, spoken) {
-  bubbleMsg = msg;
-  const el = document.getElementById("roomBubble");
-  if (el) el.textContent = msg;
-  if (spoken) speak(spoken, 0.88);
-}
-function speak(text, rate = 0.82) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = rate; u.pitch = 1.06;
-    window.speechSynthesis.speak(u);
-  } catch (_) {}
-}
-
-/* === Stereo Delay Celesta Music Box Engine (from tomelody) === */
-const CelestaEngine = (() => {
-  let ctx = null, master = null, wet = null, dL = null, dR = null;
-  let playing = false, trackIdx = 0, noteIdx = 0, timer = null, speed = 1.25;
-  const N = { R:0, G3:196, C4:261.63, F4:349.23, G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880, B5:987.77, C6:1046.5 };
-  const CAROLS = [
-    { name: "Silent Night (고요한 밤)", short: "🌙 Silent Night", bpm: 78, notes: [[N.G4,1.5,N.C4],[N.A4,0.5,0],[N.G4,1,0],[N.E4,3,N.G3],[N.D5,2,N.G3],[N.B4,3,N.G3],[N.C5,2,N.C4],[N.G4,3,N.C4],[N.A4,2,N.F4],[N.C5,1.5,N.F4],[N.G4,2,N.C4],[N.E4,3,N.C4],[N.D5,2,N.G3],[N.C5,4,N.C4],[N.R,1,0]] },
-    { name: "Jingle Bells (징글벨)", short: "🔔 Jingle Bells", bpm: 118, notes: [[N.E5,1,N.C4],[N.E5,1,0],[N.E5,2,N.G3],[N.E5,1,N.C4],[N.E5,1,0],[N.E5,2,N.G3],[N.E5,1,N.C4],[N.G5,1,0],[N.C5,1.5,N.G3],[N.D5,0.5,0],[N.E5,4,N.C4],[N.F5,1,N.F4],[N.F5,1,0],[N.F5,1.5,N.F4],[N.E5,1,N.C4],[N.E5,1,0],[N.D5,1,N.G3],[N.D5,1,0],[N.E5,2,N.G3],[N.D5,2,N.G3],[N.G5,2,N.G3],[N.R,1,0]] },
-    { name: "We Wish You (위 위시 유)", short: "🎄 We Wish You", bpm: 105, notes: [[N.G4,1,N.G3],[N.C5,1,N.C4],[N.D5,0.5,0],[N.C5,0.5,0],[N.B4,0.5,0],[N.A4,1,N.F4],[N.A4,1,0],[N.D5,1,N.G3],[N.E5,0.5,0],[N.D5,0.5,0],[N.C5,0.5,0],[N.B4,1,N.G3],[N.G4,2,N.C4],[N.E5,1,N.C4],[N.F5,0.5,0],[N.E5,0.5,0],[N.D5,0.5,0],[N.C5,1,N.A4],[N.A4,1,0],[N.D5,1,N.G3],[N.B4,1,N.G3],[N.C5,3,N.C4],[N.R,1,0]] },
-    { name: "Deck the Halls", short: "🎀 Deck the Halls", bpm: 118, notes: [[N.G5,1.5,N.C4],[N.F5,0.5,0],[N.E5,1,N.C4],[N.D5,1,0],[N.C5,1,N.C4],[N.D5,1,0],[N.E5,1,N.C4],[N.C5,1,0],[N.D5,1,N.G3],[N.F5,1,0],[N.E5,1.5,N.C4],[N.D5,0.5,0],[N.C5,3,N.C4],[N.R,1,0]] },
-    { name: "Joy to the World", short: "🌟 Joy to the World", bpm: 100, notes: [[N.C6,1,N.C4],[N.B5,0.75,0],[N.A5,0.25,0],[N.G5,1.5,N.C4],[N.F5,0.5,0],[N.E5,1,N.C4],[N.D5,1,N.G3],[N.C5,2,N.C4],[N.G5,1,N.G3],[N.A5,1.5,N.F4],[N.B5,1.5,N.G3],[N.C6,3,N.C4],[N.R,1,0]] }
-  ];
-
-  function init() {
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    ctx = new AudioCtx();
-    master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
-    dL = ctx.createDelay(0.6); dR = ctx.createDelay(0.6); dL.delayTime.value = 0.24; dR.delayTime.value = 0.34;
-    const fL = ctx.createGain(); const fR = ctx.createGain(); fL.gain.value = 0.26; fR.gain.value = 0.24;
-    wet = ctx.createGain(); wet.gain.value = 0.24;
-    dL.connect(fL); fL.connect(dR); dR.connect(fR); fR.connect(dL);
-    dL.connect(wet); dR.connect(wet); wet.connect(master);
-  }
-
-  function bell(freq, dur = 1.9, vol = 0.095) {
-    if (!freq) return; init();
-    const now = ctx.currentTime;
-    const out = ctx.createGain(); out.connect(master); out.connect(dL); out.connect(dR);
-    [{ m:1, g:vol, d:dur }, { m:2, g:vol*0.3, d:dur*0.52 }, { m:3, g:vol*0.12, d:dur*0.3 }].forEach(h => {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "sine"; osc.frequency.setValueAtTime(freq * h.m, now);
-      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(h.g, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + h.d);
-      osc.connect(g); g.connect(out); osc.start(now); osc.stop(now + h.d + 0.04);
-    });
-  }
-
-  function step() {
-    if (!playing) return;
-    const t = CAROLS[trackIdx];
-    const [mel, beats, bass] = t.notes[noteIdx];
-    if (mel > 0) bell(mel, 1.85 / Math.sqrt(speed), 0.095);
-    if (bass > 0) bell(bass, 2.0 / Math.sqrt(speed), 0.045);
-    noteIdx = (noteIdx + 1) % t.notes.length;
-    timer = setTimeout(step, beats * ((60000 / t.bpm) / speed));
-  }
-
-  function start() { init(); if (playing) return; playing = true; clearTimeout(timer); step(); sync(); }
-  function stop() { playing = false; clearTimeout(timer); sync(); }
-  function toggle() { playing ? stop() : start(); }
-  function select(i) { trackIdx = i; noteIdx = 0; clearTimeout(timer); start(); }
-  function setSpeed(s) { speed = s; sync(); }
-  function sync() {
-    const hb = document.getElementById("headerMusicBtn");
-    if (hb) { hb.textContent = playing ? "♪ ON" : "♪ OFF"; hb.classList.toggle("on", playing); }
-    const pb = document.getElementById("musicPlayBtn");
-    if (pb) pb.textContent = playing ? "⏸" : "▶";
-    const nm = document.getElementById("musicTrackName");
-    if (nm) nm.textContent = CAROLS[trackIdx].name;
-    document.querySelectorAll(".carol-pill").forEach((b, i) => b.classList.toggle("active", i === trackIdx));
-    document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === speed));
-  }
-  return { CAROLS, bell, start, stop, toggle, select, setSpeed, sync };
-})();
-
-/* === Distinct Scenic SVG Backgrounds === */
-function renderSceneBackgroundSVG() {
-  if (state.theme === "frozen") {
-    return `
-      <defs>
-        <linearGradient id="iceSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#18325c"/><stop offset="55%" stop-color="#3c7aa6"/><stop offset="100%" stop-color="#bfe7ff"/>
-        </linearGradient>
-        <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#63e6be" stop-opacity="0"/><stop offset="50%" stop-color="#96f2d7" stop-opacity="0.65"/><stop offset="100%" stop-color="#74c0fc" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <rect width="360" height="255" fill="url(#iceSky)"/>
-      <path d="M-10,58 Q95,12 190,54 T370,40 L370,96 Q240,122 150,82 T-10,98 Z" fill="url(#aurora)"/>
-      <polygon points="35,198 92,102 155,198" fill="#8ecae6" opacity="0.72"/>
-      <polygon points="245,198 308,96 368,198" fill="#72b5d6" opacity="0.75"/>
-      <path d="M0,198 Q95,174 185,196 T360,186 L360,255 L0,255 Z" fill="#e6f6ff"/>
-      <polygon points="22,202 36,164 50,202" fill="#2b6cb0"/><polygon points="315,202 330,160 345,202" fill="#2b6cb0"/>
-      <g class="snow-drift"><circle cx="48" cy="36" r="2.6" fill="#fff"/><circle cx="145" cy="64" r="2.2" fill="#fff"/><circle cx="268" cy="42" r="2.8" fill="#fff"/><circle cx="322" cy="84" r="2" fill="#fff"/></g>
-    `;
-  }
-  if (state.theme === "beauty") {
-    return `
-      <defs>
-        <linearGradient id="roseHall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3c1523"/><stop offset="60%" stop-color="#78293d"/><stop offset="100%" stop-color="#d99b52"/>
-        </linearGradient>
-      </defs>
-      <rect width="360" height="198" fill="url(#roseHall)"/>
-      <path d="M0,0 L72,0 L56,198 L0,198 Z" fill="#9c2c44" opacity="0.88"/>
-      <path d="M360,0 L288,0 L304,198 L360,198 Z" fill="#9c2c44" opacity="0.88"/>
-      <path d="M90,198 L90,82 Q180,18 270,82 L270,198 Z" fill="#fff4d6" opacity="0.16"/>
-      <line x1="180" y1="0" x2="180" y2="48" stroke="#ffd43b" stroke-width="2.5"/>
-      <ellipse cx="180" cy="54" rx="48" ry="10" fill="none" stroke="#ffd43b" stroke-width="3"/>
-      <circle cx="142" cy="58" r="4" fill="#fff3bf" class="twinkle"/><circle cx="180" cy="64" r="4.5" fill="#fff3bf" class="twinkle2"/><circle cx="218" cy="58" r="4" fill="#fff3bf" class="twinkle"/>
-      <rect y="198" width="360" height="57" fill="#f5e6cc"/>
-      <line x1="0" y1="226" x2="360" y2="226" stroke="#d4af6a" stroke-width="1.5"/>
-    `;
-  }
-  return `
-    <defs>
-      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4f7"/><stop offset="100%" stop-color="#fff8ee"/></linearGradient>
-      <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c4c7a"/><stop offset="100%" stop-color="#6b7bb0"/></linearGradient>
-    </defs>
-    <rect x="0" y="0" width="360" height="198" fill="url(#wallGrad)"/>
-    <rect x="0" y="198" width="360" height="57" fill="#f3dec8"/>
-    <ellipse cx="185" cy="226" rx="150" ry="21" fill="#fde4ec" stroke="#f6c4d5" stroke-width="2"/>
-  `;
-}
-
-function kawaiiCharacterSVG(id) {
-  if (id === "puppy") return `<g><ellipse cx="0" cy="24" rx="34" ry="12" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/><ellipse cx="0" cy="-2" rx="20" ry="16" fill="#fff" stroke="#94a3b8" stroke-width="2.2"/><circle cx="-8" cy="-1" r="2.8" fill="#38bdf8"/><circle cx="8" cy="-1" r="2.8" fill="#38bdf8"/><path d="M-4,3 Q0,6 4,3" fill="none" stroke="#64748b" stroke-width="1.8"/></g>`;
-  if (id === "kitty") return `<g><path d="M-13,12 L13,12 L16,28 L-16,28 Z" fill="#f9a8d4" stroke="#6b4f4b" stroke-width="2.2"/><path d="M-19,-10 L-17,-26 L-5,-16 Z" fill="#fff" stroke="#6b4f4b" stroke-width="2.2"/><path d="M19,-10 L17,-26 L5,-16 Z" fill="#fff" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="0" cy="-4" rx="22" ry="17" fill="#fff" stroke="#6b4f4b" stroke-width="2.2"/><circle cx="16" cy="-18" r="5" fill="#f472b6" stroke="#6b4f4b" stroke-width="1.8"/><circle cx="-9" cy="-3" r="2.4" fill="#4a3531"/><circle cx="9" cy="-3" r="2.4" fill="#4a3531"/></g>`;
-  if (id === "bunny") return `<g><ellipse cx="0" cy="20" rx="14" ry="11" fill="#fff" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="-9" cy="-24" rx="6.5" ry="17" fill="#f9a8d4" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="11" cy="-22" rx="6.5" ry="17" fill="#f9a8d4" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="0" cy="-2" rx="21" ry="18" fill="#f9a8d4" stroke="#6b4f4b" stroke-width="2.2"/><circle cx="-6" cy="0" r="2.2" fill="#4a3531"/><circle cx="6" cy="0" r="2.2" fill="#4a3531"/></g>`;
-  if (id === "pudding") return `<g><ellipse cx="0" cy="18" rx="17" ry="13" fill="#fef08a" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="0" cy="0" rx="19" ry="16" fill="#fef08a" stroke="#6b4f4b" stroke-width="2.2"/><ellipse cx="0" cy="-15" rx="12" ry="5" fill="#854d27" stroke="#6b4f4b" stroke-width="2"/><circle cx="-7" cy="-1" r="2.2" fill="#4a3531"/><circle cx="7" cy="-1" r="2.2" fill="#4a3531"/></g>`;
-  return `<g><ellipse cx="0" cy="20" rx="13" ry="10" fill="#fff" stroke="#584766" stroke-width="2.2"/><ellipse cx="0" cy="-2" rx="20" ry="17" fill="#7e6b9c" stroke="#584766" stroke-width="2.2"/><circle cx="-6" cy="1" r="2.2" fill="#fff"/><circle cx="6" cy="1" r="2.2" fill="#fff"/></g>`;
-}
-
-function renderDraggableCharacter(id) {
-  const m = PET_META[id], p = getPetPos(id);
-  return `<g class="draggable-pet" data-pet="${id}" transform="translate(${p.x},${p.y}) scale(${m.scale})"><g class="${m.float ? 'float-slow' : ''}">${kawaiiCharacterSVG(id)}</g></g>`;
-}
-
-function renderRoomSVG() {
-  const showCozyProps = state.theme === "cozy";
-  return `
-  <svg id="cozyRoomSvg" class="room-svg" viewBox="0 0 360 255" xmlns="http://www.w3.org/2000/svg">
-    ${renderSceneBackgroundSVG()}
-    ${hasGift("banner") ? `<path d="M12,14 Q180,36 348,14" fill="none" stroke="#e5a0b5" stroke-width="2"/><polygon points="70,20 82,34 94,22" fill="#f9a8c4"/><polygon points="168,26 180,40 192,26" fill="#fde08d"/><polygon points="266,22 278,34 290,20" fill="#bae6fd"/>` : ""}
-    ${showCozyProps && hasGift("window") ? `<g class="tappable" onclick="petSay('Snowy night outside!','Snowy night')"><rect x="20" y="24" width="84" height="72" rx="10" fill="url(#nightSky)" stroke="#fff" stroke-width="4"/><circle cx="42" cy="44" r="9" fill="#fef08a"/><circle cx="46" cy="42" r="8" fill="#475888"/><line x1="62" y1="24" x2="62" y2="96" stroke="#fff" stroke-width="3"/><line x1="20" y1="60" x2="104" y2="60" stroke="#fff" stroke-width="3"/></g>` : ""}
-    ${hasGift("wreath") ? `<circle cx="142" cy="62" r="17" fill="none" stroke="#68b684" stroke-width="7"/>` : ""}
-    ${showCozyProps && hasGift("fireplace") ? `<g class="tappable" onclick="petSay('Warm fireplace!','So cozy')"><rect x="18" y="132" width="94" height="68" rx="6" fill="#f5d5c6"/><path d="M38,200 L38,162 Q65,144 92,162 L92,200 Z" fill="#5c463c"/><g class="fire-flicker"><path d="M53,197 Q50,175 65,165 Q80,175 77,197 Z" fill="#fb923c"/><path d="M58,197 Q58,181 65,174 Q72,181 72,197 Z" fill="#fde047"/></g></g>` : ""}
-    ${hasGift("cocoa") ? `<g><rect x="28" y="112" width="14" height="12" rx="3" fill="#f9a8c4"/><rect x="72" y="112" width="24" height="12" rx="3" fill="#fff"/></g>` : ""}
-    ${hasGift("stockings") ? `<g><path d="M30,135 L30,149 Q30,155 23,154 Z" fill="#f48fb1"/><path d="M65,135 L65,149 Q65,155 58,154 Z" fill="#7bc99a"/><path d="M99,135 L99,149 Q99,155 92,154 Z" fill="#c4b5fd"/></g>` : ""}
-    <g class="tappable" onclick="petSay('Tap a date below!','Christmas tree')">
-      <rect x="219" y="182" width="22" height="24" rx="4" fill="#9c7258"/>
-      <path d="M230,98 L170,188 Q230,198 290,188 Z" fill="${state.theme==='frozen'?'#2b6cb0':'#5da87a'}"/>
-      <path d="M230,66 L182,144 Q230,152 278,144 Z" fill="${state.theme==='frozen'?'#3182ce':'#6ab788'}"/>
-      <path d="M230,36 L194,98 Q230,105 266,98 Z" fill="${state.theme==='frozen'?'#63b3ed':'#7cc799'}"/>
-    </g>
-    ${hasGift("lights") ? `<g><circle cx="212" cy="92" r="3" fill="#fef08a" class="twinkle"/><circle cx="248" cy="92" r="3" fill="#bae6fd" class="twinkle2"/><circle cx="230" cy="144" r="3.2" fill="#fde08d" class="twinkle"/><circle cx="230" cy="187" r="3.2" fill="#fbcfe8" class="twinkle2"/></g>` : ""}
-    ${hasGift("ornaments") ? `<g><circle cx="220" cy="76" r="5.5" fill="#f9a8c4" stroke="#fff"/><circle cx="242" cy="84" r="5.5" fill="#fde08d" stroke="#fff"/><circle cx="208" cy="122" r="6" fill="#bae6fd" stroke="#fff"/><circle cx="248" cy="164" r="6.5" fill="#f9a8c4" stroke="#fff"/></g>` : ""}
-    ${hasGift("ribbons") ? `<g><ellipse cx="226" cy="62" rx="4.5" ry="3.2" fill="#f472b6"/><ellipse cx="234" cy="62" rx="4.5" ry="3.2" fill="#f472b6"/></g>` : ""}
-    ${hasGift("star") ? `<polygon points="230,14 235,25 247,26 238,34 240,45 230,39 220,45 222,34 213,26 225,25" fill="#fde047" stroke="#f59e0b" stroke-width="1.5" class="twinkle"/>` : ""}
-    ${hasGift("gifts") ? `<g><rect x="184" y="186" width="24" height="20" rx="4" fill="#f9a8c4" stroke="#fff"/><rect x="252" y="188" width="26" height="18" rx="4" fill="#bae6fd" stroke="#fff"/></g>` : ""}
-    ${hasGift("snowman") ? `<g><circle cx="142" cy="134" r="12" fill="#fff" stroke="#cbd5e1"/><circle cx="142" cy="117" r="9" fill="#fff" stroke="#cbd5e1"/></g>` : ""}
-    ${renderDraggableCharacter("kitty")}
-    ${hasGift("puppy") ? renderDraggableCharacter("puppy") : ""}
-    ${hasGift("bunny") ? renderDraggableCharacter("bunny") : ""}
-    ${hasGift("pudding") ? renderDraggableCharacter("pudding") : ""}
-    ${hasGift("kuromi") ? renderDraggableCharacter("kuromi") : ""}
-    ${hasGift("snowfall") ? `<g class="snow-drift" pointer-events="none"><circle cx="128" cy="34" r="2.5" fill="#bae6fd"/><circle cx="275" cy="48" r="2.5" fill="#fbcfe8"/><circle cx="170" cy="96" r="2.5" fill="#fde047"/></g>` : ""}
-  </svg>`;
-}
-
-function bindDraggablePets() {
-  const svg = document.getElementById("cozyRoomSvg");
-  if (!svg) return;
-  svg.querySelectorAll(".draggable-pet").forEach(el => {
-    const id = el.dataset.pet, m = PET_META[id];
-    let drag = false, moved = false, sx = 0, sy = 0, px = 0, py = 0, cx = 0, cy = 0;
-    el.addEventListener("pointerdown", e => {
-      e.preventDefault(); e.stopPropagation(); drag = true; moved = false; sx = e.clientX; sy = e.clientY;
-      const p = getPetPos(id); px = cx = p.x; py = cy = p.y; svg.appendChild(el);
-      try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    el.addEventListener("pointermove", e => {
-      if (!drag) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.hypot(dx, dy) > 5) moved = true;
-      if (!moved) return;
-      const r = svg.getBoundingClientRect();
-      cx = Math.max(44, Math.min(316, px + dx * (360 / r.width)));
-      cy = Math.max(40, Math.min(224, py + dy * (255 / r.height)));
-      el.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${m.scale})`);
-    });
-    const end = e => {
-      if (!drag) return; drag = false;
-      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
-      if (moved) { state.petPos[id] = { x: Math.round(cx), y: Math.round(cy) }; saveState(); petSay(`${m.label} moved!`); }
-      else petSay(m.msg, m.say);
-    };
-    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-  });
-}
-
-function renderHome() {
-  document.body.dataset.theme = state.theme;
-  document.getElementById("appTitle").textContent = THEMES[state.theme]?.title || "Cozy Christmas";
-  document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
-  document.getElementById("progText").textContent = `${state.unlockedCount} / ${ROOM_GIFTS.length}`;
-  const main = document.getElementById("mainView");
-
-  let html = `
-    <div class="stage-card">
-      ${renderRoomSVG()}
-      <div class="room-bubble" id="roomBubble">${bubbleMsg}</div>
-    </div>
-    <div class="music-panel">
-      <div class="music-top">
-        <button class="music-play" id="musicPlayBtn" onclick="CelestaEngine.toggle()">▶</button>
-        <div class="music-meta">
-          <div class="music-sub">Stereo Delay Celesta Music Box</div>
-          <div class="music-name" id="musicTrackName">${CelestaEngine.CAROLS[0].name}</div>
-        </div>
-      </div>
-      <div class="carol-strip">
-        ${CelestaEngine.CAROLS.map((c, i) => `<button class="carol-pill" onclick="CelestaEngine.select(${i})">${c.short}</button>`).join("")}
-      </div>
-      <div class="speed-row">
-        ${[0.75, 1, 1.25, 1.5].map(s => `<button class="speed-btn" data-speed="${s}" onclick="CelestaEngine.setSpeed(${s})">${s}x</button>`).join("")}
-      </div>
-    </div>
-    <div class="action-strip">
-      <button class="mode-card-btn" onclick="startSnowballGame()"><strong>❄️ Snowball Spell</strong><span>Gentle spelling game</span></button>
-      <button class="mode-card-btn" onclick="startReviewMode()"><strong>⚡ All-Day Review</strong><span>Mixed quiz from 18 days</span></button>
-    </div>
-    <div class="sec-row"><span>December Saturn Words</span><span style="color:var(--accent);">${state.completedDays.length} / ${LESSONS.length} Done</span></div>
-    <div class="day-grid">
-  `;
-  LESSONS.forEach((l, idx) => {
-    const done = state.completedDays.includes(l.id);
-    html += `<div class="day-card ${done ? 'done' : ''}" onclick="startLesson(${idx})"><div class="day-top"><span class="day-date">${l.id} (${l.day})</span><span class="day-dot"></span></div><div class="day-sent">${l.sentenceEmoji} ${l.sentence}</div></div>`;
-  });
-  html += `</div>`;
-  main.innerHTML = html;
-  bindDraggablePets();
-  CelestaEngine.sync();
-}
-
-/* === Study & Games === */
-let session = null;
-function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
-function startLesson(idx) {
-  const lesson = LESSONS[idx];
-  session = { type: "lesson", lesson, step: 1, learnIdx: -1, quizQueue: shuffle(lesson.words).map(item => ({ item, mode: "pickWord" })).concat(shuffle(lesson.words).map(item => ({ item, mode: "pickMeaning" }))), quizIdx: 0, currentChoices: [], spellList: shuffle(lesson.words).slice(0, 3), spellIdx: 0, spellLetters: [], spellPicked: [], tokens: lesson.sentence.split(" "), shuffledTokens: [], placed: [] };
-  document.getElementById("studyOverlay").classList.add("show"); renderStudy();
-}
-function startReviewMode() {
-  const pool = shuffle(LESSONS.flatMap(l => l.words)).slice(0, 8);
-  session = { type: "review", lesson: { id: "REVIEW", sentence: "Merry Christmas!", sentenceEmoji: "🎄✨", words: pool }, step: 2, quizQueue: pool.map((item, i) => ({ item, mode: i % 2 === 0 ? "pickWord" : "pickMeaning" })), quizIdx: 0, currentChoices: [] };
-  document.getElementById("studyOverlay").classList.add("show"); renderStudy();
-}
-function startSnowballGame() {
-  session = { type: "snowball", words: shuffle(LESSONS.flatMap(l => l.words)).slice(0, 6), idx: 0, snowflakes: 4, score: 0, letters: [], picked: [], msg: "" };
-  initSnowballWord(); document.getElementById("studyOverlay").classList.add("show"); renderSnowball();
-}
-function initSnowballWord() { const w = session.words[session.idx].w; session.letters = shuffle(w.split("").map((ch, i) => ({ ch, i }))); session.picked = []; session.msg = ""; speak(w); }
-function closeStudy() { window.speechSynthesis && window.speechSynthesis.cancel(); document.getElementById("studyOverlay").classList.remove("show"); session = null; renderHome(); }
-function topBarHtml() {
-  if (session.type !== "lesson") return `<div class="study-top"><button class="back-btn" onclick="closeStudy()">← Room</button><div class="pill">${session.type === "snowball" ? "❄️ Snowball Spell" : "⚡ Review"}</div></div>`;
-  const s = session.step;
-  return `<div class="study-top"><button class="back-btn" onclick="closeStudy()">← Room</button><div class="steps"><span class="step-dot ${s===1?'active':s>1?'done':''}">1. Read</span><span class="step-dot ${s===2?'active':s>2?'done':''}">2. Match</span><span class="step-dot ${s===3?'active':s>3?'done':''}">3. Spell</span><span class="step-dot ${s===4?'active':''}">4. Sentence</span></div></div>`;
-}
-function renderStudy() {
-  const wrap = document.getElementById("studyWrap");
-  if (session.type === "snowball") return renderSnowball();
-  if (session.step === 1) renderStep1(wrap); else if (session.step === 2) renderStep2(wrap); else if (session.step === 3) renderStep3Spell(wrap); else renderStep4Sentence(wrap);
-}
-function renderStep1(wrap) {
-  const l = session.lesson;
-  if (session.learnIdx === -1) {
-    wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="sub-label">${l.id} Today's Sentence</div><div class="big-emoji">${l.sentenceEmoji}</div><div class="tap-sentence">${session.tokens.map(t => `<button class="tap-word" onclick="speak('${t}',0.85)">${t}</button>`).join("")}</div><button class="spk-btn" onclick="speak('${l.sentence.replace(/'/g,"\\'")}')">🔊 Listen All</button></div><button class="primary-btn" onclick="session.learnIdx=0;renderStudy()">Learn 5 Words →</button>`;
-    speak(l.sentence);
-  } else {
-    const item = l.words[session.learnIdx], last = session.learnIdx === l.words.length - 1;
-    wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="sub-label">Word ${session.learnIdx+1}/${l.words.length}</div><div class="big-emoji">${item.e}</div><div class="big-word">${item.w}</div><div class="en-hint">"${item.h}"</div><div class="audio-row"><button class="spk-btn" onclick="speak('${item.w}')">🔊 Word</button><button class="spk-btn soft" onclick="speak('${item.h.replace(/'/g,"\\'")}')">💬 Meaning</button></div></div><button class="primary-btn" onclick="${last?'session.step=2;renderStudy()':'session.learnIdx++;renderStudy()'}">${last?'Start Match →':'Next Word →'}</button>`;
-    speak(`${item.w}. ${item.h}`);
-  }
-}
-function renderStep2(wrap) {
-  const q = session.quizQueue[session.quizIdx], target = q.item;
-  const pool = session.type === "review" ? LESSONS.flatMap(l => l.words) : session.lesson.words;
-  session.currentChoices = shuffle([target, ...shuffle(pool.filter(x => x.w !== target.w)).slice(0, 2)]);
-  wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="mode-tag">${q.mode==="pickWord"?"Find the Word":"Find the Meaning"} (${session.quizIdx+1}/${session.quizQueue.length})</div>${q.mode==="pickWord"?`<div class="big-emoji">${target.e}</div><div class="en-hint">"${target.h}"</div>`:`<div class="big-word">${target.w}</div>`}</div><div class="msg" id="quizMsg"></div><div class="choices" id="choicesBox"></div>`;
-  const box = document.getElementById("choicesBox");
-  session.currentChoices.forEach(c => {
-    const btn = document.createElement("button");
-    btn.className = q.mode === "pickWord" ? "choice-btn" : "choice-btn meaning-mode";
-    btn.textContent = q.mode === "pickWord" ? c.w : c.h;
-    btn.onclick = () => {
-      if (btn.dataset.locked) return;
-      if (c.w === target.w) {
-        document.querySelectorAll(".choice-btn").forEach(b => b.dataset.locked = "1");
-        btn.classList.add("good"); CelestaEngine.bell(783.99, 0.9, 0.12); speak(target.w);
-        setTimeout(() => { session.quizIdx++; if (session.quizIdx >= session.quizQueue.length) { if (session.type==="review") { closeStudy(); petSay("All-Day Review complete! ✨"); return; } session.step=3; initLessonSpell(); renderStudy(); } else renderStudy(); }, 700);
-      } else { btn.classList.add("try"); CelestaEngine.bell(293.66, 0.4, 0.08); document.getElementById("quizMsg").textContent = "Try again!"; }
-    };
-    box.appendChild(btn);
-  });
-}
-function initLessonSpell() { const item = session.spellList[session.spellIdx]; session.spellLetters = shuffle(item.w.split("").map((ch, i) => ({ ch, i }))); session.spellPicked = []; speak(item.w); }
-function renderStep3Spell(wrap) {
-  const item = session.spellList[session.spellIdx];
-  const slots = item.w.split("").map((_, i) => { const p = session.spellPicked[i]; const ch = p !== undefined ? session.spellLetters[p].ch : ""; return `<div class="spell-slot ${ch?'filled':''}" onclick="session.spellPicked.splice(${i},1);renderStudy()">${ch}</div>`; }).join("");
-  wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="mode-tag">Spelling Puzzle (${session.spellIdx+1}/${session.spellList.length})</div><div class="big-emoji">${item.e}</div><div class="en-hint">"${item.h}"</div><div class="spell-slots">${slots}</div><button class="spk-btn" onclick="speak('${item.w}')">🔊 Hear Word</button></div><div class="msg" id="spellMsg"></div><div class="pool">${session.spellLetters.map((o, i) => `<button class="chip ${session.spellPicked.includes(i)?'used':''}" onclick="pickSpellLetter(${i})">${o.ch}</button>`).join("")}</div>`;
-}
-function pickSpellLetter(i) {
-  const item = session.spellList[session.spellIdx], expected = item.w[session.spellPicked.length];
-  if (session.spellLetters[i].ch === expected) {
-    session.spellPicked.push(i); CelestaEngine.bell(880, 0.6, 0.1);
-    if (session.spellPicked.length === item.w.length) {
-      speak(item.w);
-      setTimeout(() => { session.spellIdx++; if (session.spellIdx >= session.spellList.length) { session.step=4; session.shuffledTokens=shuffle(session.tokens.map((t,i)=>({t,i}))); session.placed=[]; renderStudy(); } else { initLessonSpell(); renderStudy(); } }, 800);
-    } else renderStudy();
-  } else { CelestaEngine.bell(293.66, 0.4, 0.08); document.getElementById("spellMsg").textContent = `Look for "${expected}" next!`; }
-}
-function renderStep4Sentence(wrap) {
-  const l = session.lesson;
-  wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="sub-label">Make Today's Sentence!</div><div class="big-emoji">${l.sentenceEmoji}</div><button class="spk-btn" onclick="speak('${l.sentence.replace(/'/g,"\\'")}')">🔊 Listen Sentence</button></div><div class="tray">${session.placed.map(i=>`<span class="chip placed">${session.shuffledTokens[i].t}</span>`).join("")||`<span style="color:var(--muted);font-weight:800;">Tap words in order</span>`}</div><div class="msg" id="sentMsg"></div><div class="pool">${session.shuffledTokens.map((tok,i)=>`<button class="chip ${session.placed.includes(i)?'used':''}" onclick="pickSentToken(${i})">${tok.t}</button>`).join("")}</div>`;
-}
-function pickSentToken(i) {
-  const expected = session.tokens[session.placed.length];
-  if (session.shuffledTokens[i].t === expected) {
-    session.placed.push(i); CelestaEngine.bell(783.99, 0.6, 0.1); speak(expected, 0.88);
-    if (session.placed.length === session.tokens.length) setTimeout(() => { speak(session.lesson.sentence); finishDay(); }, 600);
-    else renderStudy();
-  } else { CelestaEngine.bell(293.66, 0.4, 0.08); document.getElementById("sentMsg").textContent = "Try another word!"; }
-}
-function renderSnowball() {
-  const wrap = document.getElementById("studyWrap"), cur = session.words[session.idx];
-  const flakes = "❄️".repeat(session.snowflakes) + "🫧".repeat(Math.max(0, 4 - session.snowflakes));
-  const slots = cur.w.split("").map((_, i) => `<div class="spell-slot ${session.picked[i]!==undefined?'filled':''}">${session.picked[i]!==undefined?session.letters[session.picked[i]].ch:""}</div>`).join("");
-  wrap.innerHTML = `${topBarHtml()}<div class="card"><div class="lives-row">${flakes}</div><div class="sub-label">Word ${session.idx+1}/${session.words.length} · Score ${session.score}</div><div class="big-emoji">${cur.e}</div><div class="en-hint">"${cur.h}"</div><div class="spell-slots">${slots}</div><button class="spk-btn" onclick="speak('${cur.w}')">🔊 Hint Sound</button></div><div class="msg">${session.msg}</div><div class="pool">${session.letters.map((o,i)=>`<button class="chip ${session.picked.includes(i)?'used':''}" onclick="tapSnowLetter(${i})">${o.ch}</button>`).join("")}</div>`;
-}
-function tapSnowLetter(i) {
-  const cur = session.words[session.idx], expected = cur.w[session.picked.length];
-  if (session.letters[i].ch === expected) {
-    session.picked.push(i); CelestaEngine.bell(880, 0.6, 0.1);
-    if (session.picked.length === cur.w.length) {
-      session.score++; speak(cur.w); renderSnowball();
-      setTimeout(() => { session.idx++; if (session.idx >= session.words.length) { closeStudy(); petSay(`Snowball Spell complete! Score: ${session.score}/${session.words.length} ✨`); } else { initSnowballWord(); renderSnowball(); } }, 850);
-    } else renderSnowball();
-  } else { session.snowflakes = Math.max(1, session.snowflakes - 1); CelestaEngine.bell(293.66, 0.4, 0.08); session.msg = `A snowflake popped! Try "${expected}".`; renderSnowball(); }
-}
-function finishDay() {
-  const id = session.lesson.id, isNew = !state.completedDays.includes(id);
-  if (isNew) state.completedDays.push(id); else state.reviewCount++;
-  let gift = null;
-  if (state.unlockedCount < ROOM_GIFTS.length && (isNew || state.reviewCount % 2 === 0)) { gift = ROOM_GIFTS[state.unlockedCount]; state.unlockedCount++; }
-  saveState(); CelestaEngine.bell(1046.5, 1.4, 0.13);
-  const box = document.getElementById("rewardContent");
-  box.innerHTML = gift
-    ? `<div class="gift-svg-btn" onclick="openGift('${gift.name}')">🎁</div><h2>New Gift!</h2><p>Tap to open your surprise!</p>`
-    : `<h2>Wonderful Review!</h2><p>Your holiday room is glowing!</p><button class="primary-btn" onclick="closeReward()">Back to Room</button>`;
-  document.getElementById("rewardModal").classList.add("show");
-}
-function openGift(name) { document.getElementById("rewardContent").innerHTML = `<h2>${name}!</h2><p>Added to your holiday room.</p><button class="primary-btn" onclick="closeReward()">See My Room</button>`; }
-function closeReward() { document.getElementById("rewardModal").classList.remove("show"); document.getElementById("studyOverlay").classList.remove("show"); session = null; renderHome(); }
-
-renderHome();
-</script>
-</body>
-</html>
+  .day-sent { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box;
