@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fff6f0">
-<title>Princess Christmas Voca v4.3.1</title>
+<title>Princess Christmas Voca v4.3</title>
 <style>
   :root {
     --bg: #fff6f0;
@@ -643,53 +643,53 @@ const LESSONS = [
 
 /* === Egg Shop & 5 Tamagotchi/Pokemon-Style Evolving Full-Body SVG Pets === */
 const EGG_TYPES = [
-  { id: "pink", name: "Pink Sweet Egg", icon: "🥚", cost: 10, desc: "꼬북이 · 아기 여우",
+  { id: "pink", name: "Pink Sweet Egg", icon: "🥚", cost: 10, desc: "Baby Turtle · Snow Fox",
     color: "#ffb8d2", spot: "#ff87ab", pets: ["p-turtle", "p-fox"] },
-  { id: "ice",  name: "Ice Crystal Egg", icon: "🧊", cost: 15, desc: "아기 기린 · 아기 여우",
+  { id: "ice",  name: "Ice Crystal Egg", icon: "🧊", cost: 15, desc: "Baby Giraffe · Snow Fox",
     color: "#bae6fd", spot: "#74c0fc", pets: ["p-giraffe", "p-fox"] },
-  { id: "gold", name: "Royal Dragon Egg", icon: "👑", cost: 20, desc: "아기 용 · 아기 유니콘",
+  { id: "gold", name: "Royal Gold Egg", icon: "👑", cost: 25, desc: "Baby Dragon · Baby Pony",
     color: "#ffe066", spot: "#ff922b", pets: ["p-dragon", "p-unicorn"] }
 ];
 
 const PET_CATALOG = [
   {
-    id: "p-turtle", name: "꼬북이", icon: "🐢", x: 30, y: 80,
+    id: "p-turtle", name: "Baby Turtle", icon: "🐢", x: 30, y: 80,
     stages: [
-      { name: "아기 꼬북이", badge: "Lv.1 아기", flying: false, speech: "꼬북꼬북! 안녕! 💧" },
-      { name: "물방울 리본 꼬북이", badge: "Lv.2 성장", flying: false, speech: "리본이 반짝반짝! 🎀" },
-      { name: "크리스탈 왕관 거북이", badge: "Lv.3 최종진화", flying: false, speech: "반짝이는 바다 왕자님! 👑" }
+      { name: "Baby Turtle", badge: "Stage 1/3", flying: false, speech: "Splash splash! Hello! 💧" },
+      { name: "Ribbon Turtle", badge: "Stage 2/3", flying: false, speech: "My ribbon shines! 🎀" },
+      { name: "Crystal Turtle", badge: "Stage 3/3", flying: false, speech: "Sparkling ocean prince! 👑" }
     ]
   },
   {
-    id: "p-giraffe", name: "아기 기린", icon: "🦒", x: 70, y: 78,
+    id: "p-giraffe", name: "Baby Giraffe", icon: "🦒", x: 70, y: 78,
     stages: [
-      { name: "동글 아기 기린", badge: "Lv.1 아기", flying: false, speech: "키가 쑥쑥 크고 있어! 🌿" },
-      { name: "목도리 기린", badge: "Lv.2 성장", flying: false, speech: "목도리가 따뜻해! 🧣" },
-      { name: "별빛 날개 기린", badge: "Lv.3 최종진화", flying: true, speech: "하늘을 날아올라요! ✨" }
+      { name: "Baby Giraffe", badge: "Stage 1/3", flying: false, speech: "Growing so tall! 🌿" },
+      { name: "Scarf Giraffe", badge: "Stage 2/3", flying: false, speech: "My scarf is so warm! 🧣" },
+      { name: "Star Wing Giraffe", badge: "Stage 3/3", flying: true, speech: "Flying up to the stars! ✨" }
     ]
   },
   {
-    id: "p-fox", name: "아기 여우", icon: "🦊", x: 24, y: 82,
+    id: "p-fox", name: "Snow Fox", icon: "🦊", x: 24, y: 82,
     stages: [
-      { name: "복슬 아기 여우", badge: "Lv.1 아기", flying: false, speech: "콘콘! 같이 놀자! 🍂" },
-      { name: "하트 꼬리 여우", badge: "Lv.2 성장", flying: false, speech: "사랑해 공주님! 💖" },
-      { name: "눈꽃 요정 여우", badge: "Lv.3 최종진화", flying: false, speech: "눈꽃 마법을 보여줄게! ❄️" }
+      { name: "Snow Fox", badge: "Stage 1/3", flying: false, speech: "Yip yip! Let's play! 🍂" },
+      { name: "Heart Fox", badge: "Stage 2/3", flying: false, speech: "I love you, Princess! 💖" },
+      { name: "Frost Fairy Fox", badge: "Stage 3/3", flying: false, speech: "Snowflake magic for you! ❄️" }
     ]
   },
   {
-    id: "p-dragon", name: "아기 용", icon: "🐉", x: 52, y: 76,
+    id: "p-dragon", name: "Baby Dragon", icon: "🐉", x: 52, y: 76,
     stages: [
-      { name: "알껍질 아기 용", badge: "Lv.1 아기", flying: false, speech: "크앙! 알에서 나왔어! 🥚" },
-      { name: "꼬마 날개 용", badge: "Lv.2 성장", flying: true, speech: "파닥파닥 날 수 있어! 🪽" },
-      { name: "무지개 날개 드래곤", badge: "Lv.3 최종진화", flying: true, speech: "무지개 하늘을 지켜줄게! 🌈" }
+      { name: "Baby Dragon", badge: "Stage 1/3", flying: false, speech: "Roar! I hatched! 🥚" },
+      { name: "Sky Dragon", badge: "Stage 2/3", flying: true, speech: "Flap flap! I can fly! 🪽" },
+      { name: "Royal Frost Dragon", badge: "Stage 3/3", flying: true, speech: "Rainbow sky guardian! 🌈" }
     ]
   },
   {
-    id: "p-unicorn", name: "아기 유니콘", icon: "🦄", x: 64, y: 76,
+    id: "p-unicorn", name: "Baby Pony", icon: "🦄", x: 64, y: 76,
     stages: [
-      { name: "쪼꼬미 포니", badge: "Lv.1 아기", flying: false, speech: "히힝! 달콤한 꿈꿔요! 🍬" },
-      { name: "반짝 뿔 유니콘", badge: "Lv.2 성장", flying: false, speech: "마법의 뿔이 빛나! ✨" },
-      { name: "별빛 페가수스", badge: "Lv.3 최종진화", flying: true, speech: "별빛 타고 날아가자! 🌟" }
+      { name: "Baby Pony", badge: "Stage 1/3", flying: false, speech: "Neigh! Sweet dreams! 🍬" },
+      { name: "Sparkle Unicorn", badge: "Stage 2/3", flying: false, speech: "My magic horn glows! ✨" },
+      { name: "Rainbow Pegasus", badge: "Stage 3/3", flying: true, speech: "Let's fly on starlight! 🌟" }
     ]
   }
 ];
@@ -960,7 +960,7 @@ const SoundEngine = (() => {
       [N.E5,0.5,N.F3],[N.E5,0.5,0],[N.E5,0.5,0],[N.D5,0.5,0],[N.D5,0.5,N.G3],[N.D5,0.5,0],[N.D5,0.5,0],[N.D5,0.5,0],
       [N.D5,0.5,N.G3],[N.D5,0.5,0],[N.E5,0.5,0],[N.D5,0.5,0],[N.C5,0.5,N.A3],[N.A4,2.0,N.A3],[N.R,1,0]
     ]},
-    { name: "Luluping Song", short: "🎀 루루핑송", bpm: 118, notes: [
+    { name: "Luluping Song", short: "🎀 Luluping Song", bpm: 118, notes: [
       [N.D5,1,N.G3],[N.B5,1,0],[N.A5,1,N.D3],[N.Fs5,1,0],
       [N.G5,0.5,N.E3],[N.Fs5,0.5,0],[N.E5,0.5,0],[N.D5,0.5,0],[N.D5,1,N.B3],[N.R,1,0],
       [N.E5,1,N.C3],[N.A5,0.5,0],[N.G5,0.5,0],[N.Fs5,1,N.D3],[N.D5,0.5,0],[N.D6,0.5,0],
@@ -1289,35 +1289,39 @@ function openDevModal() {
   if (!acc) return;
   SoundEngine.playCelestaBell(880, 0.6, 0.1);
   document.getElementById("rewardContent").innerHTML = `
-    <h2>🛠️ 개발자 / 엄마 테스트 모드</h2>
-    <p>현재 방: <strong>${acc.name}</strong> · 보유 별: <strong>⭐ ${acc.stars || 0}</strong></p>
+    <h2>🛠️ Mom / Dev Test Mode</h2>
+    <p>Room: <strong>${acc.name}</strong> · Stars: <strong>⭐ ${acc.stars || 0}</strong></p>
 
     <div class="dev-section">
-      <div class="dev-section-title">⭐ 별 포인트 &amp; 일일 제한</div>
-      <div class="dev-row three">
-        <button class="dev-btn ${devUnlimitedStars ? 'on' : ''}" onclick="devToggleUnlimitedStars()">제한해제 ${devUnlimitedStars ? 'ON' : 'OFF'}</button>
+      <div class="dev-section-title">⭐ Star Points &amp; Daily Limit</div>
+      <div class="dev-row" style="margin-bottom:6px;">
+        <button class="dev-btn ${devUnlimitedStars ? 'on' : ''}" style="grid-column:1 / -1;" onclick="devToggleUnlimitedStars()">
+          Daily Star Limit: ${devUnlimitedStars ? 'OFF (Unlimited)' : 'ON (5/day)'}
+        </button>
+      </div>
+      <div class="dev-row">
         <button class="dev-btn gold" onclick="devAddStars(10)">+10 ⭐</button>
         <button class="dev-btn gold" onclick="devAddStars(50)">+50 ⭐</button>
       </div>
     </div>
 
     <div class="dev-section">
-      <div class="dev-section-title">🥚 알 &amp; 진화 테스트 (별 소모 없음)</div>
+      <div class="dev-section-title">🥚 Egg &amp; Evolution Test (Free)</div>
       <div class="dev-row">
-        <button class="dev-btn accent" onclick="devSpawnTestEgg()">🥚 방에 테스트 알 놓기</button>
-        <button class="dev-btn accent" onclick="devInstantHatchRoomEgg()">🐣 방 안 알 즉시 부화</button>
+        <button class="dev-btn accent" onclick="devSpawnTestEgg()">🥚 Drop Test Egg in Room</button>
+        <button class="dev-btn accent" onclick="devInstantHatchRoomEgg()">🐣 Hatch Room Egg Now</button>
       </div>
       <div class="dev-row" style="margin-top:6px;">
-        <button class="dev-btn gold" onclick="devEvolveAllPets()">⚡ 보유 펫 +1단계 진화</button>
-        <button class="dev-btn" onclick="devUnlockAllPets(1)">🐾 펫 5종 1단계 해금</button>
+        <button class="dev-btn gold" onclick="devEvolveAllPets()">✨ Evolve All Owned Pets (+1 Stage)</button>
+        <button class="dev-btn" onclick="devUnlockAllPets(1)">🐾 Unlock All 5 Pets (Stage 1)</button>
       </div>
     </div>
 
     <div class="dev-section">
-      <div class="dev-section-title">✨ 전체 미리보기 해금</div>
+      <div class="dev-section-title">✨ Full Preview Unlock</div>
       <div class="dev-row">
-        <button class="dev-btn accent" onclick="devUnlockAllPets(3)">👑 펫 5종 최종진화 해금</button>
-        <button class="dev-btn" onclick="devUnlockAllItems()">🎁 방 아이템 전체 해금</button>
+        <button class="dev-btn accent" onclick="devUnlockAllPets(3)">👑 Unlock All 5 Pets (Final Stage)</button>
+        <button class="dev-btn" onclick="devUnlockAllItems()">🎁 Unlock All 18 Days + 4 Bonus Items</button>
       </div>
     </div>
 
@@ -1349,7 +1353,7 @@ function devSpawnTestEgg() {
   spawnEggInRoom(acc, t);
   closeModal();
   renderApp();
-  showToast("방 바닥에 테스트 알이 놓였어요! 🥚");
+  showToast("A test egg appeared on the floor! 🥚");
 }
 
 function devInstantHatchRoomEgg() {
@@ -1423,7 +1427,7 @@ function devUnlockAllItems() {
       } else if (currentView === "plaza") {
         togglePlaza();
       } else {
-        showToast("실수로 나가기 방지! 👑");
+        showToast("Stay in your Christmas Room! 👑");
       }
       history.pushState({ guard: "app" }, "");
     });
@@ -1532,7 +1536,7 @@ function confirmResetCurrentRoom() {
   saveAccountToFirebase(acc);
   closeModal();
   renderApp();
-  showToast("이번 달 단어와 방 소품이 초기화되었어요.");
+  showToast("This month's lessons & room gifts were reset!");
 }
 
 function resetLayout() {
@@ -1583,7 +1587,7 @@ function openEggShop() {
   `).join("");
   document.getElementById("rewardContent").innerHTML = `
     <h2>🥚 Magic Egg Shop</h2>
-    <p>알을 사면 <strong>방 바닥에 알이 놓여요!</strong><br>방에서 5번 톡톡 건드리면 아기 펫이 깨어나요! (⭐ ${stars})</p>
+    <p>Buy an egg to place it on your room floor!<br>Tap it 5 times to hatch a baby pet! (⭐ ${stars})</p>
     <div class="egg-grid">${cards}</div>
     <button class="back-btn" style="width:100%;" onclick="closeModal()">Close</button>
   `;
@@ -1597,7 +1601,7 @@ function buyEgg(eggId) {
   spawnEggInRoom(acc, eggId);
   closeModal();
   renderApp();
-  showSpeechBubble(50, 68, "방 바닥에 알이 놓였어요! 5번 톡톡 건드려주세요 🥚");
+  showSpeechBubble(50, 68, "An egg appeared! Tap it 5 times! 🥚");
 }
 
 function tapRoomEgg(eggUid) {
@@ -1626,9 +1630,9 @@ function tapRoomEgg(eggUid) {
       existing.exp += 40;
       if (existing.exp >= 100 && existing.stage < 3) {
         existing.stage += 1; existing.exp = existing.stage === 3 ? 100 : 0;
-        evolvedMsg = `🎉 ${pet.stages[existing.stage - 1].name}(으)로 진화했어요!`;
+        evolvedMsg = `🎉 Evolved into ${pet.stages[existing.stage - 1].name}!`;
       } else {
-        evolvedMsg = `이미 함께 있는 친구라 경험치 +40을 얻었어요!`;
+        evolvedMsg = `Already friends! Gained +40 EXP!`;
       }
     }
     THEME_KEYS.forEach(t => {
@@ -1645,15 +1649,16 @@ function tapRoomEgg(eggUid) {
     const stageInfo = pet.stages[st.stage - 1];
     document.getElementById("rewardContent").innerHTML = `
       <div style="display:flex;justify-content:center;margin:6px 0;">${renderPetSVG(petId, st.stage)}</div>
-      <h2>✨ ${stageInfo.name} 탄생!</h2>
-      <p>${evolvedMsg || "방 안에서 톡 건드려 먹이주기·놀아주기·쓰다듬기로 3단계까지 진화시켜 보세요!"}</p>
-      <button class="primary-btn" onclick="closeModal();renderApp();">방에서 만나기 ✨</button>
+      <h2>✨ ${stageInfo.name} Hatched!</h2>
+      <p>${evolvedMsg || "Tap your pet to Feed, Play, and Pet to evolve it to Stage 3!"}</p>
+      <button class="primary-btn" onclick="closeModal();renderApp();">Meet in Room ✨</button>
     `;
     document.getElementById("rewardModal").classList.add("show");
   } else {
     saveAccountToFirebase(acc);
     renderApp();
-    showSpeechBubble(eggObj.x, eggObj.y, `달그락! (${eggObj.taps}/5) 금이 가고 있어요 🥚`);
+    const left = 5 - eggObj.taps;
+    showSpeechBubble(eggObj.x, eggObj.y, `Tap ${left} more time${left > 1 ? 's' : ''}! 🥚`);
   }
 }
 
@@ -1676,9 +1681,9 @@ function carePet(petId, action) {
   if (!st || !pet) return;
 
   const map = {
-    feed: { exp: 20, fx: "🍓", msg: "냠냠! 정말 맛있어! 🍓", note: 659.25 },
-    play: { exp: 15, fx: "🎾", msg: "신난다! 같이 놀자! 🎵", note: 783.99 },
-    pet:  { exp: 10, fx: "💖", msg: "기분 좋아~ 고마워! 💖", note: 880.00 }
+    feed: { exp: 20, fx: "🍓", msg: "Yummy! Thank you! 🍓", note: 659.25 },
+    play: { exp: 25, fx: "🎾", msg: "Yay! So much fun! 🎵", note: 783.99 },
+    pet:  { exp: 15, fx: "💖", msg: "Hehe! I love you! 💖", note: 880.00 }
   };
   const cfg = map[action] || map.pet;
   SoundEngine.playCelestaBell(cfg.note, 0.8, 0.12);
@@ -1686,6 +1691,7 @@ function carePet(petId, action) {
   const room = getRoomDiorama(acc, getCurrentTheme(acc));
   const pos = room[petId] || { x: 50, y: 76 };
 
+  const oldName = pet.stages[st.stage - 1].name;
   let evolved = false;
   if (st.stage < 3) {
     st.exp += cfg.exp;
@@ -1705,15 +1711,16 @@ function carePet(petId, action) {
   if (el) { el.classList.remove("char-bouncing"); void el.offsetWidth; el.classList.add("char-bouncing"); }
   showFloatFx(pos.x, pos.y, cfg.fx);
   showSpeechBubble(pos.x, pos.y, cfg.msg);
+  speak(cfg.msg.replace(/[^\w\s!'.,]/g, ""), 0.9);
 
   if (evolved) {
     const newStageInfo = pet.stages[st.stage - 1];
     SoundEngine.playMagicHarp();
     document.getElementById("rewardContent").innerHTML = `
       <div style="display:flex;justify-content:center;margin:6px 0;">${renderPetSVG(petId, st.stage)}</div>
-      <h2>🎊 진화 성공!</h2>
-      <p><strong>${newStageInfo.name}</strong> (${newStageInfo.badge})가 되었어요!${newStageInfo.flying ? "<br>🪽 이제 방 위쪽을 귀엽게 날아다녀요!" : ""}</p>
-      <button class="primary-btn" onclick="closeModal();renderApp();">우와! 멋져요 ✨</button>
+      <h2>✨ Evolution!</h2>
+      <p><strong>${oldName}</strong> evolved into <strong>${newStageInfo.name}</strong>!${newStageInfo.flying ? "<br>🪽 Now it can fly around your room!" : ""}</p>
+      <button class="primary-btn" onclick="closeModal();renderApp();">Yay! Awesome! ✨</button>
     `;
     document.getElementById("rewardModal").classList.add("show");
   }
@@ -1918,6 +1925,7 @@ function renderDioramaItems(acc, theme) {
       const inner = el.querySelector(".char-inner");
       inner.classList.remove("char-bouncing"); void inner.offsetWidth; inner.classList.add("char-bouncing");
       showSpeechBubble(pos.x, pos.y, stageInfo.speech);
+      speak(stageInfo.speech.replace(/[^\w\s!'.,]/g, ""), 0.9);
       renderApp();
     }, "pet-wander");
   });
@@ -2020,7 +2028,7 @@ function renderApp() {
         const st = getPetState(acc, p.id), act = !!room[p.id]?.active;
         return `<button class="tray-chip pet ${act?'active':''}" onclick="toggleItem('${p.id}',true)">${act?'✓':'+'} ${p.icon} ${p.stages[st.stage-1].name}</button>`;
       }).join("")
-    : `<span style="font-size:11px;color:var(--muted);font-weight:700;">Egg Shop에서 알을 사서 방 바닥에서 부화시켜 보세요! 🥚</span>`;
+    : `<span style="font-size:11px;color:var(--muted);font-weight:700;">Buy an egg in the Egg Shop and hatch it on your floor! 🥚</span>`;
 
   if (!selectedPetId || !getPetState(acc, selectedPetId)) {
     selectedPetId = ownedPets.length ? ownedPets[0].id : null;
@@ -2035,16 +2043,19 @@ function renderApp() {
       <div class="pet-care-bar">
         <div class="pet-care-top">
           <span class="pet-care-name">${selPet.icon} ${stInfo.name}</span>
-          <span class="pet-stage-badge">${stInfo.badge}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pet-stage-badge">${stInfo.badge}</span>
+            <button class="icon-btn" style="padding:1px 6px;font-size:10px;" onclick="selectedPetId=null;renderApp();">✕</button>
+          </div>
         </div>
         <div class="pet-exp-row">
           <div class="pet-exp-track"><div class="pet-exp-fill" style="width:${expPct}%"></div></div>
-          <span class="pet-exp-txt">${selSt.stage === 3 ? "MAX ✨" : `EXP ${selSt.exp}/100`}</span>
+          <span class="pet-exp-txt">${selSt.stage === 3 ? "MAX LEVEL 👑" : `EXP ${selSt.exp}/100`}</span>
         </div>
         <div class="pet-care-btns">
-          <button class="care-btn" onclick="carePet('${selPet.id}','feed')">🍓 먹이주기</button>
-          <button class="care-btn" onclick="carePet('${selPet.id}','play')">🎾 놀아주기</button>
-          <button class="care-btn" onclick="carePet('${selPet.id}','pet')">💖 쓰다듬기</button>
+          <button class="care-btn" onclick="carePet('${selPet.id}','feed')">🍓 Feed (+20)</button>
+          <button class="care-btn" onclick="carePet('${selPet.id}','play')">🎾 Play (+25)</button>
+          <button class="care-btn" onclick="carePet('${selPet.id}','pet')">💖 Pet (+15)</button>
         </div>
       </div>
     `;
@@ -2075,7 +2086,7 @@ function renderApp() {
       </div>
       ${petCareHtml}
       ${!isVisitMode ? `
-        <button class="tray-toggle-btn" onclick="toggleDecoTray()">${isTrayOpen ? '▲ 꾸미기 트레이 접기' : '🎨 꾸미기 트레이 펼치기 ▼'}</button>
+        <button class="tray-toggle-btn" onclick="toggleDecoTray()">${isTrayOpen ? '🎨 Hide Tray ▲' : '🎨 Decorate Tray ▼'}</button>
         ${isTrayOpen ? `
           <div class="deco-tray-wrap">
             <div class="tray-box">
