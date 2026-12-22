@@ -103,8 +103,16 @@
   .main { padding: 10px 14px 36px; flex: 1; }
 
   /* Room Banner & Star Bar */
-  .room-banner-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
-  .room-banner {
+  .room-banner-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .tiny-del-btn {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    cursor: pointer; opacity: 0.72;
+  }
+  .tiny-del-btn:active { opacity: 1; color: #e03131; }
+  .ox-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+
+    .room-banner {
     background: linear-gradient(90deg, #ff87ab, #ffd43b, #ff87ab);
     padding: 3px; border-radius: 99px; box-shadow: 0 4px 10px rgba(230,73,128,0.18);
   }
@@ -1516,28 +1524,98 @@ async function sendLike() {
   } catch (_) {}
 }
 
+const ROOM_DELETE_PIN = "9999";
+
 function openResetConfirmModal() {
   const acc = getAcc(); if (!acc || isVisitMode) return;
   document.getElementById("rewardContent").innerHTML = `
-    <h2>↺ Mom Reset Check</h2>
-    <p>Reset <strong>${CURRENT_MONTH}</strong> lessons &amp; room gifts for <strong>${acc.name}</strong>?<br>(Stars &amp; hatched pets are kept!)</p>
-    <button class="primary-btn" style="background:var(--accent);" onclick="confirmResetCurrentRoom()">Yes, Reset Month</button>
-    <button class="back-btn" style="margin-top:8px;width:100%;" onclick="closeModal()">Cancel</button>
+    <h2>↺ Full Room Reset</h2>
+    <p>Reset ALL words, stars, pets, eggs &amp; unlocked items for <strong>${acc.name}</strong>?</p>
+    <div class="ox-row">
+      <button class="primary-btn" style="background:var(--accent);" onclick="confirmResetCurrentRoom()">⭕ Yes, Reset</button>
+      <button class="back-btn" style="padding:15px;" onclick="closeModal()">❌ No</button>
+    </div>
   `;
   document.getElementById("rewardModal").classList.add("show");
 }
 
 function confirmResetCurrentRoom() {
   const acc = getAcc(); if (!acc || isVisitMode) return;
-  acc.monthly[CURRENT_MONTH] = { completedDays: [] };
-  acc.completedDays = []; acc.unlockedDays = 0; acc.unlockedBonus = 0;
+  acc.monthly = { [CURRENT_MONTH]: { completedDays: [] } };
+  acc.completedDays = [];
+  acc.unlockedDays = 0;
+  acc.unlockedBonus = 0;
+  acc.stars = 0;
+  acc.dailyStars = { date: getTodayStr(), count: 0 };
+  acc.pets = {};
+  acc.activeEggs = [];
+  acc.likes = 0;
   acc.dioramas = makeAllDioramas(0, 0);
   delete acc.diorama;
+  selectedPetId = null;
   saveAccountToFirebase(acc);
   closeModal();
   renderApp();
-  showToast("This month's lessons & room gifts were reset!");
+  showToast("Room completely reset! ↺");
 }
+
+function openDeleteRoomConfirm() {
+  const acc = getAcc(); if (!acc || isVisitMode) return;
+  if (Object.keys(accountsMap).length <= 1) {
+    showToast("At least 1 room must stay!");
+    return;
+  }
+  document.getElementById("rewardContent").innerHTML = `
+    <h2>🗑️ Delete Room?</h2>
+    <p>Are you sure you want to delete <strong>${acc.name}'s Room</strong> forever?</p>
+    <div class="ox-row">
+      <button class="primary-btn" style="background:#e03131;" onclick="openDeleteRoomPin()">⭕ Yes</button>
+      <button class="back-btn" style="padding:15px;" onclick="closeModal()">❌ No</button>
+    </div>
+  `;
+  document.getElementById("rewardModal").classList.add("show");
+}
+
+function openDeleteRoomPin() {
+  const acc = getAcc(); if (!acc || isVisitMode) return;
+  document.getElementById("rewardContent").innerHTML = `
+    <h2>🔒 Delete Password</h2>
+    <p>Enter the delete password to remove <strong>${acc.name}'s Room</strong>.</p>
+    <input id="delRoomPinInput" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+    <div id="modalErr" class="msg"></div>
+    <button class="primary-btn" style="background:#e03131;" onclick="confirmDeleteRoom()">Delete Forever 🗑️</button>
+    <button class="back-btn" style="margin-top:8px;width:100%;" onclick="closeModal()">Cancel</button>
+  `;
+  document.getElementById("rewardModal").classList.add("show");
+}
+
+async function confirmDeleteRoom() {
+  const acc = getAcc(); if (!acc || isVisitMode) return;
+  const pin = (document.getElementById("delRoomPinInput").value || "").trim();
+  const errEl = document.getElementById("modalErr");
+  if (pin !== ROOM_DELETE_PIN) {
+    if (errEl) errEl.textContent = "Wrong password! Try again.";
+    SoundEngine.playCelestaBell(293.66, 0.4, 0.08);
+    return;
+  }
+  const delId = acc.id;
+  delete accountsMap[delId];
+  saveLocalCache();
+  activeId = Object.keys(accountsMap)[0];
+  localStorage.setItem(MY_ID_KEY, activeId);
+  isVisitMode = false;
+  selectedPetId = null;
+  currentView = "room";
+  try {
+    await fetch(`${FIREBASE_DB_URL}/accounts/${encodeURIComponent(delId)}.json`, {
+      method: "DELETE"
+    });
+  } catch (e) { console.log("Offline delete:", e); }
+  closeModal();
+  renderApp();
+  showToast("Room deleted! 🗑️");
+}
+
 
 function resetLayout() {
   const acc = getAcc(); if (!acc || isVisitMode) return;
@@ -2066,7 +2144,10 @@ function renderApp() {
   const roomLabel = activeTheme === "frozen" ? "Ice Castle" : activeTheme === "beauty" ? "Rose Hall" : "Cozy Room";
 
   main.innerHTML = `
-    <div class="room-banner-wrap"><div class="room-banner"><div class="room-banner-inner">🎀 ${acc.name}'s ${roomLabel} ✨</div></div></div>
+      <div class="room-banner-wrap">
+      <div class="room-banner"><div class="room-banner-inner">🎀 ${acc.name}'s ${roomLabel} ✨</div></div>
+      ${!isVisitMode ? `<button class="tiny-del-btn" onclick="openDeleteRoomConfirm()">🗑️ Delete Room</button>` : ""}
+    </div>
     ${isVisitMode ? `<div class="visit-bar"><span>👀 Visiting ${acc.name}'s ${roomLabel}</span><button class="v-btn primary" onclick="sendLike()">❤️ Like (${acc.likes || 0})</button></div>` : `
       <div class="star-bar">
         <div class="star-info">⭐ ${acc.stars || 0} Magic Stars <small>Today: ${todayStars} / ${devUnlimitedStars ? '∞' : DAILY_STAR_LIMIT} ⭐ ${!devUnlimitedStars && todayStars >= DAILY_STAR_LIMIT ? "(Full! Come back tomorrow!)" : ""}</small></div>
