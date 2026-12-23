@@ -146,10 +146,12 @@
     background: #fff; border: 3px solid var(--border); border-radius: 24px;
     padding: 10px; box-shadow: 0 8px 22px rgba(92,61,70,0.08); margin-bottom: 12px;
   }
-  #diorama-stage {
+    #diorama-stage {
     position: relative; width: 100%; height: 325px; border-radius: 16px;
     overflow: hidden; border: 2.5px solid var(--border); touch-action: none;
+    z-index: 1; isolation: isolate;
   }
+
   .diorama-bg { position: absolute; inset: 0; pointer-events: none; }
   .diorama-draggable {
     position: absolute; transform: translate(-50%, -50%);
@@ -1286,10 +1288,35 @@ function handleTitleSecretTap() {
   clearTimeout(titleTapTimer);
   if (titleTapCount >= 5) {
     titleTapCount = 0;
-    openDevModal();
+    openDevPinModal();
     return;
   }
   titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2500);
+}
+
+function openDevPinModal() {
+  SoundEngine.playCelestaBell(783.99, 0.5, 0.09);
+  document.getElementById("rewardContent").innerHTML = `
+    <h2>🔒 Dev Mode Password</h2>
+    <p>Enter the password to open Mom / Dev Test Mode.</p>
+    <input id="devPinInput" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+    <div id="modalErr" class="msg"></div>
+    <button class="primary-btn" onclick="verifyDevPin()">Unlock 🛠️</button>
+    <button class="back-btn" style="margin-top:8px;width:100%;" onclick="closeModal()">Cancel</button>
+  `;
+  document.getElementById("rewardModal").classList.add("show");
+}
+
+function verifyDevPin() {
+  const pin = (document.getElementById("devPinInput").value || "").trim();
+  const targetPin = typeof ROOM_DELETE_PIN !== "undefined" ? ROOM_DELETE_PIN : "9999";
+  if (pin !== targetPin) {
+    const errEl = document.getElementById("modalErr");
+    if (errEl) errEl.textContent = "Wrong password! Try again.";
+    SoundEngine.playCelestaBell(293.66, 0.4, 0.08);
+    return;
+  }
+  openDevModal();
 }
 
 function openDevModal() {
