@@ -1179,29 +1179,62 @@ function getMonthDays(acc) {
   return acc.monthly[CURRENT_MONTH].completedDays;
 }
 
+const BONUS_REVIEW_GOAL = 5;
+
 function getTodayEarnedStars(acc) {
   const today = getTodayStr();
   if (!acc.dailyStars || acc.dailyStars.date !== today) return 0;
   return acc.dailyStars.count || 0;
 }
 
+function getTodayExtraReviews(acc) {
+  const today = getTodayStr();
+  if (!acc.dailyStars || acc.dailyStars.date !== today) return 0;
+  return acc.dailyStars.extraReviews || 0;
+}
+
 function awardStars(acc, amount) {
-  if (!acc || isVisitMode) return { added: 0, capped: false };
+  if (!acc || isVisitMode) return { added: 0, capped: false, bonusFromReview: false, extraReviews: 0 };
   const today = getTodayStr();
   if (!acc.dailyStars || acc.dailyStars.date !== today) {
-    acc.dailyStars = { date: today, count: 0 };
+    acc.dailyStars = { date: today, count: 0, extraReviews: 0 };
   }
+  if (typeof acc.dailyStars.extraReviews !== "number") acc.dailyStars.extraReviews = 0;
+
   if (devUnlimitedStars) {
     acc.dailyStars.count += amount;
     acc.stars = (acc.stars || 0) + amount;
-    return { added: amount, capped: false };
+    return { added: amount, capped: false, bonusFromReview: false, extraReviews: acc.dailyStars.extraReviews };
   }
+
   const left = Math.max(0, DAILY_STAR_LIMIT - acc.dailyStars.count);
-  const added = Math.min(left, amount);
-  acc.dailyStars.count += added;
-  acc.stars = (acc.stars || 0) + added;
-  return { added, capped: added < amount };
+  if (left > 0) {
+    const added = Math.min(left, amount);
+    acc.dailyStars.count += added;
+    acc.stars = (acc.stars || 0) + added;
+    return { added, capped: added < amount, bonusFromReview: false, extraReviews: acc.dailyStars.extraReviews };
+  }
+
+  acc.dailyStars.extraReviews += 1;
+  if (acc.dailyStars.extraReviews >= BONUS_REVIEW_GOAL) {
+    acc.dailyStars.extraReviews = 0;
+    acc.stars = (acc.stars || 0) + 1;
+    return { added: 1, capped: false, bonusFromReview: true, extraReviews: 0 };
+  }
+  return { added: 0, capped: true, bonusFromReview: false, extraReviews: acc.dailyStars.extraReviews };
 }
+
+function formatStarNote(starRes) {
+  if (starRes.bonusFromReview) {
+    return `🎉 ${BONUS_REVIEW_GOAL} Bonus Reviews Done! You earned <strong>+1 ⭐</strong>!`;
+  }
+  if (starRes.added > 0) {
+    return `You earned <strong>+${starRes.added} ⭐</strong>!`;
+  }
+  const remain = BONUS_REVIEW_GOAL - starRes.extraReviews;
+  return `Daily ${DAILY_STAR_LIMIT}⭐ full! Bonus Review: <strong>${starRes.extraReviews} / ${BONUS_REVIEW_GOAL}</strong> (${remain} more for +1 ⭐!)`;
+}
+
 
 function getRoomDiorama(acc, theme) {
   const t = THEME_KEYS.includes(theme) ? theme : "cozy";
@@ -2177,7 +2210,7 @@ function renderApp() {
     </div>
     ${isVisitMode ? `<div class="visit-bar"><span>👀 Visiting ${acc.name}'s ${roomLabel}</span><button class="v-btn primary" onclick="sendLike()">❤️ Like (${acc.likes || 0})</button></div>` : `
       <div class="star-bar">
-        <div class="star-info">⭐ ${acc.stars || 0} Magic Stars <small>Today: ${todayStars} / ${devUnlimitedStars ? '∞' : DAILY_STAR_LIMIT} ⭐ ${!devUnlimitedStars && todayStars >= DAILY_STAR_LIMIT ? "(Full! Come back tomorrow!)" : ""}</small></div>
+      <div class="star-info">⭐ ${acc.stars || 0} Magic Stars <small>Today: ${todayStars} / ${devUnlimitedStars ? '∞' : DAILY_STAR_LIMIT} ⭐ ${!devUnlimitedStars && todayStars >= DAILY_STAR_LIMIT ? `(Bonus Review: ${getTodayExtraReviews(acc)}/${BONUS_REVIEW_GOAL} → +1⭐)` : ""}</small></div>
         <button class="egg-shop-btn" onclick="openEggShop()">🥚 Egg Shop</button>
       </div>
     `}
@@ -2535,9 +2568,7 @@ function completeBonusGame(gameTitle, starReward) {
   }
   saveAccountToFirebase(acc);
   SoundEngine.playMagicHarp();
-  const starNote = starRes.added > 0
-    ? `You earned <strong>+${starRes.added} ⭐</strong>!`
-    : `Today's ${DAILY_STAR_LIMIT} stars are full! Come back tomorrow for more ⭐!`;
+  const starNote = formatStarNote(starRes);
   document.getElementById("rewardContent").innerHTML = `
     <div class="gift-btn">${newBonus ? newBonus.icon : "⭐"}</div>
     <h2>${newBonus ? "Bonus Unlocked!" : `Awesome ${gameTitle}!`}</h2>
@@ -2546,6 +2577,33 @@ function completeBonusGame(gameTitle, starReward) {
   `;
   document.getElementById("rewardModal").classList.add("show");
 }
+
+function finishDay() {
+  const acc = getAcc(); if (!acc) return;
+  const days = getMonthDays(acc);
+  const id = session.lesson.id, isNew = !days.includes(id);
+  let unlockedItem = null;
+  if (isNew) {
+    days.push(id);
+    if ((acc.unlockedDays || 0) < 18) {
+      acc.unlockedDays = (acc.unlockedDays || 0) + 1;
+      unlockedItem = ITEMS.find(it => !it.bonus && it.unlockDay === acc.unlockedDays);
+      if (unlockedItem) activateInAllRooms(acc, unlockedItem);
+    }
+  }
+  const starRes = awardStars(acc, isNew ? 2 : 1);
+  saveAccountToFirebase(acc);
+  SoundEngine.playMagicHarp();
+  const starNote = formatStarNote(starRes);
+  document.getElementById("rewardContent").innerHTML = `
+    <div class="gift-btn">${unlockedItem ? unlockedItem.icon : "✨"}</div>
+    <h2>${unlockedItem ? "New Gift Unlocked!" : "Great Review!"}</h2>
+    <p>${unlockedItem ? `${unlockedItem.name} is now in ${acc.name}'s Rooms!<br>` : ""}${starNote}</p>
+    <button class="primary-btn" onclick="closeReward()">See My Room</button>
+  `;
+  document.getElementById("rewardModal").classList.add("show");
+}
+
 
 function finishDay() {
   const acc = getAcc(); if (!acc) return;
