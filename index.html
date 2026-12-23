@@ -1819,26 +1819,47 @@ function carePet(petId, action) {
   if (!st || !pet) return;
 
   const map = {
-    feed: { exp: 20, fx: "🍓", msg: "Yummy! Thank you! 🍓", note: 659.25 },
-    play: { exp: 25, fx: "🎾", msg: "Yay! So much fun! 🎵", note: 783.99 },
-    pet:  { exp: 15, fx: "💖", msg: "Hehe! I love you! 💖", note: 880.00 }
+    feed: { cost: 1, exp: 25, fx: "🍓", msg: "Yummy! Thank you! 🍓", note: 659.25 },
+    play: { cost: 2, exp: 50, fx: "🎾", msg: "Yay! So much fun! 🎵", note: 783.99 },
+    pet:  { cost: 0, exp: 0,  fx: "💖", msg: "Hehe! I love you! 💖", note: 880.00 }
   };
   const cfg = map[action] || map.pet;
-  SoundEngine.playCelestaBell(cfg.note, 0.8, 0.12);
 
   const room = getRoomDiorama(acc, getCurrentTheme(acc));
   const pos = room[petId] || { x: 50, y: 76 };
 
+  if (st.stage >= 3 && cfg.cost > 0) {
+    SoundEngine.playCelestaBell(cfg.note, 0.8, 0.12);
+    const el = document.querySelector(`[data-did="${petId}"] .char-inner`);
+    if (el) { el.classList.remove("char-bouncing"); void el.offsetWidth; el.classList.add("char-bouncing"); }
+    showFloatFx(pos.x, pos.y, cfg.fx);
+    showSpeechBubble(pos.x, pos.y, "Already MAX! I love you! 👑");
+    return;
+  }
+
+  if (cfg.cost > 0 && (acc.stars || 0) < cfg.cost) {
+    SoundEngine.playCelestaBell(293.66, 0.4, 0.08);
+    showToast(`Need ⭐ ${cfg.cost} star${cfg.cost > 1 ? "s" : ""}! Study to earn stars!`);
+    showSpeechBubble(pos.x, pos.y, `I need ⭐ ${cfg.cost} to grow!`);
+    return;
+  }
+
+  if (cfg.cost > 0) {
+    acc.stars -= cfg.cost;
+  }
+
+  SoundEngine.playCelestaBell(cfg.note, 0.8, 0.12);
+
   const oldName = pet.stages[st.stage - 1].name;
   let evolved = false;
-  if (st.stage < 3) {
+  if (st.stage < 3 && cfg.exp > 0) {
     st.exp += cfg.exp;
     if (st.exp >= 100) {
       st.stage += 1;
       st.exp = st.stage === 3 ? 100 : 0;
       evolved = true;
     }
-  } else {
+  } else if (st.stage >= 3) {
     st.exp = 100;
   }
 
@@ -1863,6 +1884,7 @@ function carePet(petId, action) {
     document.getElementById("rewardModal").classList.add("show");
   }
 }
+
 
 /* === Gentle Automatic Pet Wandering & Flying === */
 function startPetWandering() {
@@ -2190,10 +2212,10 @@ function renderApp() {
           <div class="pet-exp-track"><div class="pet-exp-fill" style="width:${expPct}%"></div></div>
           <span class="pet-exp-txt">${selSt.stage === 3 ? "MAX LEVEL 👑" : `EXP ${selSt.exp}/100`}</span>
         </div>
-        <div class="pet-care-btns">
-          <button class="care-btn" onclick="carePet('${selPet.id}','feed')">🍓 Feed (+20)</button>
-          <button class="care-btn" onclick="carePet('${selPet.id}','play')">🎾 Play (+25)</button>
-          <button class="care-btn" onclick="carePet('${selPet.id}','pet')">💖 Pet (+15)</button>
+          <div class="pet-care-btns">
+          <button class="care-btn" style="opacity:${selSt.stage < 3 && (acc.stars || 0) < 1 ? 0.55 : 1}" onclick="carePet('${selPet.id}','feed')">🍓 Feed<br><small>${selSt.stage < 3 ? '⭐1 · +25' : 'MAX 👑'}</small></button>
+          <button class="care-btn" style="opacity:${selSt.stage < 3 && (acc.stars || 0) < 2 ? 0.55 : 1}" onclick="carePet('${selPet.id}','play')">🎾 Play<br><small>${selSt.stage < 3 ? '⭐2 · +50' : 'MAX 👑'}</small></button>
+          <button class="care-btn" onclick="carePet('${selPet.id}','pet')">💖 Pet<br><small>Free · Love</small></button>
         </div>
       </div>
     `;
