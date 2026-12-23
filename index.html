@@ -1280,33 +1280,62 @@ function getAcc() { return accountsMap[activeId]; }
 function getAccountsList() { return Object.values(accountsMap); }
 function isItemUnlocked(acc, it) { return it.bonus ? ((acc.unlockedBonus || 0) >= it.unlockBonus) : ((acc.unlockedDays || 0) >= it.unlockDay); }
 
+let isInitialSyncing = true;
+let lastSyncTime = 0;
+
 async function saveAccountToFirebase(acc) {
   if (!acc || !acc.id) return;
+  if (isInitialSyncing) {
+    showToast("Syncing latest data... try again! ☁️");
+    return;
+  }
   normalizeAccount(acc);
   accountsMap[acc.id] = acc;
+  if (!isVisitMode) localStorage.setItem(MY_ID_KEY, acc.id);
   saveLocalCache();
   try {
-    await fetch(`${FIREBASE_DB_URL}/accounts/${encodeURIComponent(acc.id)}.json`, {
+    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${encodeURIComponent(acc.id)}.json`, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(acc)
     });
+    if (!res.ok) showToast(`⚠️ Cloud save failed (${res.status})`);
   } catch (e) { console.log("Offline save:", e); }
 }
 
-async function syncFromFirebase() {
+async function syncFromFirebase(force = false) {
+  const now = Date.now();
+  if (!force) {
+    if (now - lastSyncTime < 2500) return;
+    const studyOpen = document.getElementById("studyOverlay")?.classList.contains("show");
+    const modalOpen = document.getElementById("rewardModal")?.classList.contains("show");
+    if (studyOpen || modalOpen) return;
+  }
+  lastSyncTime = now;
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/accounts.json`);
+    const res = await fetch(`${FIREBASE_DB_URL}/accounts.json?t=${now}`, { cache: "no-store" });
+    if (!res.ok) {
+      showToast(`⚠️ Cloud sync failed (${res.status})`);
+      return;
+    }
     const data = await res.json();
-    if (data && typeof data === "object" && Object.keys(data).length > 0) {
-      Object.values(data).forEach(normalizeAccount);
+    if (data && typeof data === "object" && !data.error && Object.keys(data).length > 0) {
+      Object.values(data).forEach(acc => {
+        if (acc && typeof acc === "object") normalizeAccount(acc);
+      });
       accountsMap = data;
       saveLocalCache();
       if (!accountsMap[activeId]) activeId = Object.keys(accountsMap)[0];
       renderApp();
-    } else {
+    } else if (data === null) {
+      isInitialSyncing = false;
       for (const acc of Object.values(accountsMap)) await saveAccountToFirebase(acc);
     }
-  } catch (e) { console.log("Offline sync:", e); }
+  } catch (e) {
+    console.log("Offline sync:", e);
+  } finally {
+    isInitialSyncing = false;
+  }
 }
+
 
 /* === Collapsible Tray Toggle === */
 function toggleDecoTray() {
@@ -2683,8 +2712,17 @@ function closeReward() { closeModal(); document.getElementById("studyOverlay").c
 window.onload = function () {
   renderApp();
   startPetWandering();
-  syncFromFirebase();
+  syncFromFirebase(true);
 };
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") syncFromFirebase(false);
+});
+
+window.addEventListener("focus", () => {
+  syncFromFirebase(false);
+});
+
 </script>
 </body>
 </html>
