@@ -1592,21 +1592,43 @@ function openResetConfirmModal() {
     <h2>↺ Full Room Reset</h2>
     <p>Reset ALL words, stars, pets, eggs &amp; unlocked items for <strong>${acc.name}</strong>?</p>
     <div class="ox-row">
-      <button class="primary-btn" style="background:var(--accent);" onclick="confirmResetCurrentRoom()">⭕ Yes, Reset</button>
+      <button class="primary-btn" style="background:var(--accent);" onclick="openResetPinModal()">⭕ Yes</button>
       <button class="back-btn" style="padding:15px;" onclick="closeModal()">❌ No</button>
     </div>
   `;
   document.getElementById("rewardModal").classList.add("show");
 }
 
+function openResetPinModal() {
+  const acc = getAcc(); if (!acc || isVisitMode) return;
+  SoundEngine.playCelestaBell(783.99, 0.5, 0.09);
+  document.getElementById("rewardContent").innerHTML = `
+    <h2>🔒 Reset Password</h2>
+    <p>Enter the password to reset <strong>${acc.name}'s Room</strong>.</p>
+    <input id="resetPinInput" class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+    <div id="modalErr" class="msg"></div>
+    <button class="primary-btn" style="background:var(--accent);" onclick="confirmResetCurrentRoom()">Reset Room ↺</button>
+    <button class="back-btn" style="margin-top:8px;width:100%;" onclick="closeModal()">Cancel</button>
+  `;
+  document.getElementById("rewardModal").classList.add("show");
+}
+
 function confirmResetCurrentRoom() {
   const acc = getAcc(); if (!acc || isVisitMode) return;
+  const pin = (document.getElementById("resetPinInput").value || "").trim();
+  const targetPin = typeof ROOM_DELETE_PIN !== "undefined" ? ROOM_DELETE_PIN : "9999";
+  if (pin !== targetPin) {
+    const errEl = document.getElementById("modalErr");
+    if (errEl) errEl.textContent = "Wrong password! Try again.";
+    SoundEngine.playCelestaBell(293.66, 0.4, 0.08);
+    return;
+  }
   acc.monthly = { [CURRENT_MONTH]: { completedDays: [] } };
   acc.completedDays = [];
   acc.unlockedDays = 0;
   acc.unlockedBonus = 0;
   acc.stars = 0;
-  acc.dailyStars = { date: getTodayStr(), count: 0 };
+  acc.dailyStars = { date: getTodayStr(), count: 0, extraReviews: 0 };
   acc.pets = {};
   acc.activeEggs = [];
   acc.likes = 0;
@@ -1618,6 +1640,7 @@ function confirmResetCurrentRoom() {
   renderApp();
   showToast("Room completely reset! ↺");
 }
+
 
 function openDeleteRoomConfirm() {
   const acc = getAcc(); if (!acc || isVisitMode) return;
