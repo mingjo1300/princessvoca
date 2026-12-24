@@ -857,6 +857,51 @@ function speak(text, rate = 0.85) {
     window.speechSynthesis.speak(u);
   } catch (_) {}
 }
+/* === Custom MP3 Audio Engine (sounds/ 폴더) === */
+const CUSTOM_SOUNDS = new Set([
+  "f-kitty", "f-cinna", "f-melody", "f-purin", "f-kuromi", "b-santa",
+  "egg-crack", "egg-hatch", "evolve"
+]);
+const audioCache = {};
+let currentVoiceAudio = null;
+
+function getCachedAudio(key) {
+  if (!audioCache[key]) {
+    audioCache[key] = new Audio(`sounds/${key}.mp3`);
+    audioCache[key].preload = "auto";
+  }
+  return audioCache[key];
+}
+
+function playVoice(key, fallbackText = "", rate = 0.9) {
+  if (CUSTOM_SOUNDS.has(key)) {
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (currentVoiceAudio) {
+        currentVoiceAudio.pause();
+        currentVoiceAudio.currentTime = 0;
+      }
+      const audio = getCachedAudio(key);
+      audio.currentTime = 0;
+      currentVoiceAudio = audio;
+      audio.play().catch(() => { if (fallbackText) speak(fallbackText, rate); });
+      return;
+    } catch (_) {}
+  }
+  if (fallbackText) speak(fallbackText, rate);
+}
+
+function playSfx(key, fallbackFn) {
+  if (CUSTOM_SOUNDS.has(key)) {
+    try {
+      const audio = getCachedAudio(key);
+      audio.currentTime = 0;
+      audio.play().catch(() => { if (fallbackFn) fallbackFn(); });
+      return;
+    } catch (_) {}
+  }
+  if (fallbackFn) fallbackFn();
+}
 
 /* === Celesta Music Box Engine (8 Full Songs) === */
 const SoundEngine = (() => {
@@ -1760,7 +1805,10 @@ function spawnEggInRoom(acc, eggTypeId) {
   const y = 72 + Math.floor(Math.random() * 14);
   acc.activeEggs.push({ id: "egg-" + Date.now() + "-" + Math.floor(Math.random()*99), type: eggTypeId, x, y, taps: 0 });
   saveAccountToFirebase(acc);
-  SoundEngine.playCelestaBell(783.99, 0.8, 0.12);
+    if (eggObj.taps < 5) {
+    playSfx("egg-crack", () => SoundEngine.playCelestaBell(523.25 + eggObj.taps * 95, 0.6, 0.12));
+  }
+
 }
 
 function openEggShop() {
@@ -1832,7 +1880,8 @@ function tapRoomEgg(eggUid) {
     });
     selectedPetId = petId;
     saveAccountToFirebase(acc);
-    SoundEngine.playMagicHarp();
+        playSfx(evolvedMsg.includes("Evolved") ? "evolve" : "egg-hatch", () => SoundEngine.playMagicHarp());
+
     renderApp();
 
     const st = getPetState(acc, petId);
@@ -1926,7 +1975,10 @@ function carePet(petId, action) {
 
   if (evolved) {
     const newStageInfo = pet.stages[st.stage - 1];
-    SoundEngine.playMagicHarp();
+      if (evolved) {
+    const newStageInfo = pet.stages[st.stage - 1];
+    playSfx("evolve", () => SoundEngine.playMagicHarp());
+
     document.getElementById("rewardContent").innerHTML = `
       <div style="display:flex;justify-content:center;margin:6px 0;">${renderPetSVG(petId, st.stage)}</div>
       <h2>✨ Evolution!</h2>
@@ -2118,7 +2170,7 @@ function renderDioramaItems(acc, theme) {
         const inner = el.querySelector(".char-inner");
         inner.classList.remove("char-bouncing"); void inner.offsetWidth; inner.classList.add("char-bouncing");
         showSpeechBubble(st.x, st.y, it.speech);
-        speak(it.speech.replace(/[^\w\s!'.,]/g, ""), 0.9);
+        playVoice(it.id, it.speech.replace(/[^\w\s!'.,]/g, ""), 0.9);
       } else {
         SoundEngine.playCelestaBell(880, 0.7, 0.1);
       }
@@ -2679,33 +2731,6 @@ function finishDay() {
 }
 
 
-function finishDay() {
-  const acc = getAcc(); if (!acc) return;
-  const days = getMonthDays(acc);
-  const id = session.lesson.id, isNew = !days.includes(id);
-  let unlockedItem = null;
-  if (isNew) {
-    days.push(id);
-    if ((acc.unlockedDays || 0) < 18) {
-      acc.unlockedDays = (acc.unlockedDays || 0) + 1;
-      unlockedItem = ITEMS.find(it => !it.bonus && it.unlockDay === acc.unlockedDays);
-      if (unlockedItem) activateInAllRooms(acc, unlockedItem);
-    }
-  }
-  const starRes = awardStars(acc, isNew ? 2 : 1);
-  saveAccountToFirebase(acc);
-  SoundEngine.playMagicHarp();
-  const starNote = starRes.added > 0
-    ? `You earned <strong>+${starRes.added} ⭐</strong>!`
-    : `Today's ${DAILY_STAR_LIMIT} stars are full! Come back tomorrow for more ⭐!`;
-  document.getElementById("rewardContent").innerHTML = `
-    <div class="gift-btn">${unlockedItem ? unlockedItem.icon : "✨"}</div>
-    <h2>${unlockedItem ? "New Gift Unlocked!" : "Great Review!"}</h2>
-    <p>${unlockedItem ? `${unlockedItem.name} is now in ${acc.name}'s Rooms!<br>` : ""}${starNote}</p>
-    <button class="primary-btn" onclick="closeReward()">See My Room</button>
-  `;
-  document.getElementById("rewardModal").classList.add("show");
-}
 
 function closeReward() { closeModal(); document.getElementById("studyOverlay").classList.remove("show"); session = null; renderApp(); }
 
